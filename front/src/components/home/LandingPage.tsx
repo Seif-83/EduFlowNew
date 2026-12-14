@@ -137,21 +137,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateToLogin }) =
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            <button
-              onClick={() => onNavigateToLogin('parent')}
-              className="px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-emerald-500/60 text-slate-200 hover:text-emerald-300 text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 cursor-pointer"
-            >
-              <Users className="w-4 h-4 text-emerald-400" />
-              <span>دخول ولي الأمر</span>
-            </button>
-
-            <button
-              onClick={() => onNavigateToLogin('student')}
-              className="px-3 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/25 transition-all flex items-center gap-1.5 sm:gap-2 cursor-pointer"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>تسجيل الدخول</span>
-            </button>
+  
           </div>
         </div>
       </header>
