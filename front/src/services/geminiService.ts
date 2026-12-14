@@ -17,6 +17,12 @@ const endpointFor = (model: string) =>
 
 export const hasGeminiKey = () => !!GEMINI_API_KEY;
 
+export function isEnglishText(text: string): boolean {
+  const hasLatin = /[A-Za-z]/.test(text);
+  const hasArabic = /[\u0600-\u06FF]/.test(text);
+  return hasLatin && !hasArabic;
+}
+
 let lastGeminiError = '';
 export const getLastGeminiError = () => lastGeminiError;
 
@@ -64,7 +70,46 @@ export async function generateLessonWithGemini(
     return null;
   }
 
-  const prompt = `أنت خبير تربوي ومصمم مناهج تعليمية ذكية في منصة EduFlow لطلاب ${grade}.
+  const isEnglish = isEnglishText(lesson);
+
+  const prompt = isEnglish
+    ? `You are an expert curriculum designer on the EduFlow platform for students in grade "${grade}".
+Create an interactive study unit and smart quiz for the topic: "${lesson}", difficulty: "${difficulty}", with exactly ${questionsCount} quiz questions.
+
+Return ONLY valid JSON matching this exact schema (no markdown or extra text):
+{
+  "title": "${lesson}",
+  "grade": "${grade}",
+  "difficulty": "${difficulty}",
+  "summary": "Clear, engaging, well-structured educational explanation of the lesson in 2-3 paragraphs in English",
+  "keyPoints": [
+    "Key point 1",
+    "Key point 2",
+    "Key point 3",
+    "Key point 4"
+  ],
+  "flashcards": [
+    { "front": "Quick recall question 1?", "back": "Concise direct answer 1" },
+    { "front": "Quick recall question 2?", "back": "Concise direct answer 2" },
+    { "front": "Quick recall question 3?", "back": "Concise direct answer 3" },
+    { "front": "Quick recall question 4?", "back": "Concise direct answer 4" }
+  ],
+  "questions": [
+    {
+      "question": "Question text",
+      "choices": ["Choice A", "Choice B", "Choice C", "Choice D"],
+      "correctIndex": 0,
+      "explanation": "Clear explanation of why this answer is correct"
+    }
+  ]
+}
+
+Important rules:
+1. Generate EXACTLY ${questionsCount} questions in the questions array.
+2. Every question must have 4 choices.
+3. correctIndex must be an integer between 0 and 3.
+4. ALL text (summary, keyPoints, flashcards, questions, choices, explanation) MUST be written in clear academic English.`
+    : `أنت خبير تربوي ومصمم مناهج تعليمية ذكية في منصة EduFlow لطلاب ${grade}.
 المطلوب إعداد وحدة تعليمية تفاعلية واختبار ذكي لموضوع: "${lesson}"، بمستوى صعوبة: "${difficulty}"، وعدد أسئلة اختبار: ${questionsCount}.
 
 قم بتوليد JSON صالح فقط يحتوي بدقة على البنية التالية بدون أي نصوص قبل أو بعد الـ JSON:

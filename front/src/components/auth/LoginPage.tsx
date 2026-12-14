@@ -222,7 +222,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
       setIsLoading(false);
       const roleLabel = regRole === 'student' ? 'طالب' : regRole === 'teacher' ? 'معلم' : 'ولي أمر';
-      setRegSuccess(`🎉 مبارك يا ${newProfile.full_name}! تم إنشاء حسابك (${roleLabel}) بنجاح وربطه بالسحابة و n8n. جاري نقلك إلى لوحة التحكم...`);
+      setRegSuccess(`🎉 مبارك يا ${newProfile.full_name}! تم إنشاء حسابك (${roleLabel}) بنجاح وربطه بالسحابة و Backend API. جاري نقلك إلى لوحة التحكم...`);
 
       setTimeout(() => {
         onLoginSuccess(newProfile);

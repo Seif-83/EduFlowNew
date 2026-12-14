@@ -46,8 +46,8 @@ export const ExamSolverModal: React.FC<ExamSolverModalProps> = ({
     }[];
   } | null>(null);
 
-  // Register the attempt start on the server (n8n Exams Hub) so the submit
-  // updates the same row. Silent no-op when n8n is offline.
+  // Register the attempt start on the server (Backend API Exams Hub) so the submit
+  // updates the same row. Silent no-op when Backend API is offline.
   useEffect(() => {
     db.startExamAttemptOnServer(exam.id, student.id).then((id) => {
       serverAttemptId.current = id;
@@ -323,8 +323,8 @@ export const ExamSolverModal: React.FC<ExamSolverModalProps> = ({
 
                   <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto mt-3 leading-relaxed">
                     {resultData.graded_on_server
-                      ? <>✅ تم تصحيح إجاباتك على السيرفر (n8n + Supabase) وتوثيق نتيجتك في سجل المعلم، وإرسال تقرير الأداء التفصيلي لولي أمرك ({student.parent_email || 'المعتمد'}) عبر محرك الأتمتة n8n.</>
-                      : <>⚠️ تم التصحيح محلياً على الجهاز لأن السيرفر (n8n) غير متاح حالياً، وتم حفظ النتيجة ومزامنتها مع السحابة.</>}
+                      ? <>✅ تم تصحيح إجاباتك على السيرفر (Backend API + Supabase) وتوثيق نتيجتك في سجل المعلم، وإرسال تقرير الأداء التفصيلي لولي أمرك ({student.parent_email || 'المعتمد'}) عبر محرك الأتمتة Backend API.</>
+                      : <>⚠️ تم التصحيح محلياً على الجهاز لأن السيرفر (Backend API) غير متاح حالياً، وتم حفظ النتيجة ومزامنتها مع السحابة.</>}
                   </p>
                 </div>
 

@@ -1,6 +1,5 @@
 import { GeneratedLessonData } from '../types/database';
-import { sendN8nEvent } from './n8nService';
-import { generateLessonWithGemini } from './geminiService';
+import { generateLessonWithGemini, isEnglishText } from './geminiService';
 
 export async function generateLessonContent(params: {
   lesson: string;
@@ -13,18 +12,7 @@ export async function generateLessonContent(params: {
 }): Promise<GeneratedLessonData> {
   const { lesson, grade, difficulty, questionsCount } = params;
 
-  // 1. Try n8n AI Automation Hub first
-  try {
-    const n8nRes = await sendN8nEvent('ai_generate_lesson', params);
-    const n8nLesson = n8nRes.data?.data?.lessonData || n8nRes.data?.lessonData;
-    if (n8nRes.success && n8nLesson && Array.isArray(n8nLesson.questions) && n8nLesson.questions.length > 0) {
-      return n8nLesson;
-    }
-  } catch (err) {
-    console.info('n8n AI generator fallback:', err);
-  }
-
-  // 2. Direct Gemini AI generation fallback
+  // 1. Direct Gemini AI generation
   try {
     const geminiResult = await generateLessonWithGemini(params);
     if (geminiResult && geminiResult.questions.length > 0) {
@@ -36,6 +24,168 @@ export async function generateLessonContent(params: {
 
   // 3. Fallback: Local realistic generation
   await new Promise((resolve) => setTimeout(resolve, 1200));
+
+  if (isEnglishText(lesson)) {
+    const isMathEn = /algebra|equation|geometry|calculus|math|trigonometry|linear|quadratic/i.test(lesson);
+    const isPhysicsEn = /physics|motion|force|newton|energy|velocity|acceleration|gravity|ohm/i.test(lesson);
+    const isChemEn = /chem|atom|periodic|reaction|electron|bond|molecule|acid/i.test(lesson);
+    const isBioEn = /bio|cell|heart|blood|respirat|plant|organ|dna/i.test(lesson);
+
+    let summaryEn = '';
+    let keyPointsEn: string[] = [];
+    let flashcardsEn: { front: string; back: string }[] = [];
+
+    if (isMathEn) {
+      summaryEn = `This lesson on "${lesson}" covers core algebraic and mathematical reasoning. You will learn how to simplify expressions, solve equations step-by-step, verify solutions by substitution, and apply formulas to real-world problems.`;
+      keyPointsEn = [
+        'Identifying variables, constants, coefficients, and equation degree.',
+        'Simplifying expressions and balancing both sides of an equation.',
+        'Checking solutions accurately by substituting back into the original equation.',
+        'Translating word problems into clean algebraic models.',
+      ];
+      flashcardsEn = [
+        { front: 'What is a variable in algebra?', back: 'A symbol (such as x or y) that represents an unknown or changing numerical value.' },
+        { front: 'What is the golden rule of solving equations?', back: 'Whatever operation you perform on one side of the equation, you must perform on the other side.' },
+        { front: 'What is the quadratic formula?', back: 'x = [-b ± √(b² - 4ac)] / (2a), where a ≠ 0.' },
+        { front: 'How do you verify a solution?', back: 'Substitute the found value back into the original equation and check that both sides are equal.' },
+      ];
+    } else if (isPhysicsEn) {
+      summaryEn = `This lesson on "${lesson}" explores the fundamental principles of physics, focusing on the relationships between physical quantities, forces, motion, and energy, along with standard SI units and graphical interpretation.`;
+      keyPointsEn = [
+        'Core physical quantities and their standard SI units.',
+        'Direct and inverse relationships in motion and force equations.',
+        'Real-world applications of Newton’s laws and energy conservation.',
+        'Interpreting distance-time and velocity-time graphs accurately.',
+      ];
+      flashcardsEn = [
+        { front: 'What is uniform velocity?', back: 'Covering equal displacements in equal intervals of time, with zero acceleration.' },
+        { front: 'State Newton’s First Law of Motion.', back: 'An object remains at rest or in uniform straight-line motion unless acted upon by a net external force.' },
+        { front: 'What is the difference between mass and weight?', back: 'Mass is constant everywhere, while weight is the gravitational force acting on mass and varies with gravity.' },
+        { front: 'What is the formula for acceleration?', back: 'a = (v₂ - v₁) / Δt.' },
+      ];
+    } else if (isChemEn) {
+      summaryEn = `This lesson on "${lesson}" examines the structure of matter at the atomic level, electron energy levels, chemical bonding, and periodic trends across groups and periods.`;
+      keyPointsEn = [
+        'Atomic nucleus structure: positively charged protons and neutral neutrons.',
+        'Electron configuration rules across energy shells (2n²).',
+        'Valency and ionic vs. covalent chemical bonding.',
+        'Periodic trends in atomic radius, electronegativity, and metallic character.',
+      ];
+      flashcardsEn = [
+        { front: 'What is the atomic number?', back: 'The number of protons in the nucleus of an atom, which defines the chemical element.' },
+        { front: 'Why is an atom electrically neutral?', back: 'Because the number of positively charged protons equals the number of negatively charged electrons.' },
+        { front: 'What is a covalent bond?', back: 'A chemical bond formed between non-metals by sharing pairs of valence electrons.' },
+        { front: 'How many electrons can the second shell (L) hold?', back: 'Up to 8 electrons, following the 2n² rule for n = 2.' },
+      ];
+    } else if (isBioEn) {
+      summaryEn = `This lesson on "${lesson}" focuses on biological structures and vital physiological processes, explaining how cells, tissues, and organs work together to maintain homeostasis.`;
+      keyPointsEn = [
+        'Key anatomical structures and their specialized functions.',
+        'Transport and exchange of gases and nutrients across membranes.',
+        'Cellular components and their role in maintaining internal balance.',
+        'Healthy habits and biological mechanisms that protect the organism.',
+      ];
+      flashcardsEn = [
+        { front: 'What is the basic unit of life?', back: 'The cell, which carries out all essential metabolic and reproductive functions.' },
+        { front: 'What is homeostasis?', back: 'The ability of a living organism to maintain a stable internal environment.' },
+        { front: 'How do arteries differ from veins?', back: 'Arteries have thick walls carrying blood away from the heart; veins have valves returning blood to the heart.' },
+        { front: 'What is the role of hemoglobin?', back: 'An iron-containing protein in red blood cells that binds and transports oxygen.' },
+      ];
+    } else {
+      summaryEn = `This comprehensive study unit on "${lesson}" introduces the core concepts, definitions, and practical applications in a clear, structured way designed to strengthen understanding and exam readiness.`;
+      keyPointsEn = [
+        `Core principles and foundational definitions of ${lesson}.`,
+        'Connecting theoretical rules to real-world problem solving.',
+        'Essential terminology and formulas required for assessments.',
+        'Step-by-step strategies for quick review and accurate recall.',
+      ];
+      flashcardsEn = [
+        { front: `What is the main idea of "${lesson}"?`, back: `It establishes the core rules and relationships used to analyze and solve problems in this topic.` },
+        { front: `How is "${lesson}" applied in practice?`, back: 'By breaking complex problems into clear, logical steps and verifying each result.' },
+        { front: `What is a common mistake to avoid in "${lesson}"?`, back: 'Skipping intermediate verification steps or confusing closely related terms.' },
+        { front: `What is the best way to master "${lesson}"?`, back: 'Combine conceptual understanding with consistent practice on varied exam questions.' },
+      ];
+    }
+
+    const poolEn = [
+      {
+        q: `Which statement best describes the core concept of "${lesson}"?`,
+        choices: [
+          'A foundational principle that accurately explains and models the topic',
+          'An untested guess with no practical application',
+          'A rule that never applies to real-world problems',
+          'A concept valid only when all variables are ignored',
+        ],
+        correctIndex: 0,
+        explanation: 'A foundational principle provides a consistent framework for understanding and solving problems.',
+      },
+      {
+        q: `When applying the rules of "${lesson}", what is the most reliable way to ensure accuracy?`,
+        choices: [
+          'Follow step-by-step logic and verify the final result',
+          'Skip intermediate steps and guess the answer',
+          'Ignore units, signs, and boundary conditions',
+          'Memorize one example without understanding the rule',
+        ],
+        correctIndex: 0,
+        explanation: 'Step-by-step reasoning and verification prevent sign, unit, and conceptual errors.',
+      },
+      {
+        q: `What is the primary goal of studying "${lesson}"?`,
+        choices: [
+          'Building analytical thinking and applying concepts to solve problems',
+          'Rote memorization without understanding',
+          'Avoiding practical applications',
+          'Ignoring how concepts connect to each other',
+        ],
+        correctIndex: 0,
+        explanation: 'True mastery comes from understanding how concepts work and applying them effectively.',
+      },
+      {
+        q: `Which factor is shared by all standard problems in "${lesson}"?`,
+        choices: [
+          'They follow consistent underlying rules and relationships',
+          'They have completely random, unpredictable outcomes',
+          'They cannot be checked or verified',
+          'They depend purely on luck',
+        ],
+        correctIndex: 0,
+        explanation: 'Consistent rules allow you to analyze new problems systematically.',
+      },
+      {
+        q: `If you want to verify a conclusion about "${lesson}", what should you do first?`,
+        choices: [
+          'Check the given data and test the result against the core rule',
+          'Assume the first guess is always right',
+          'Disregard contradicting evidence',
+          'Avoid reviewing your work',
+        ],
+        correctIndex: 0,
+        explanation: 'Testing against the given data and core rule confirms whether a conclusion holds.',
+      },
+    ];
+
+    const questionsEn = [];
+    for (let i = 0; i < questionsCount; i++) {
+      const t = poolEn[i % poolEn.length];
+      questionsEn.push({
+        question: `Question ${i + 1}: ${t.q}`,
+        choices: t.choices,
+        correctIndex: t.correctIndex,
+        explanation: t.explanation,
+      });
+    }
+
+    return {
+      title: lesson,
+      grade,
+      difficulty,
+      summary: summaryEn,
+      keyPoints: keyPointsEn,
+      flashcards: flashcardsEn,
+      questions: questionsEn,
+    };
+  }
 
   // Determine subject flavor
   const isBiology = /قلب|دوري|دم|تنفس|خلية|كائن|نبات|عضل/i.test(lesson);

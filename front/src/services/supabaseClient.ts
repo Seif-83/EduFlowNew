@@ -26,7 +26,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
  * Privileged client (service role) used by the local data-sync layer so
  * writes pass Row Level Security while the app still runs without a
  * Supabase Auth session. WARNING: this key must never ship to production
- * builds; move these calls behind n8n webhooks before going live.
+ * builds; move these calls behind Serverless API routes before going live.
  */
 export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
   auth: { persistSession: false, autoRefreshToken: false },

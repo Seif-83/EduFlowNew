@@ -28,15 +28,15 @@ import { db } from '../../services/mockDatabase';
 import { fetchAdminMonitor } from '../../services/accessService';
 import { AdminCommerceMonitor } from './AdminCommerceMonitor';
 import {
-  sendN8nEvent,
-  callStudentWorkflow,
-  callAuditWorkflow,
-  callAuthWorkflow,
-  callAgentChatWorkflow,
-  callRagSearchWorkflow,
-  callExamsWorkflow,
-  callNotificationsWorkflow,
-} from '../../services/n8nService';
+  dispatchBackendEvent,
+  callStudentApi,
+  callAuditApi,
+  callAuthApi,
+  callAgentChatApi,
+  callRagSearchApi,
+  callExamsApi,
+  callNotificationsApi,
+} from '../../services/apiService';
 
 interface AdminPortalProps {
   currentAdmin: Profile;
@@ -185,16 +185,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
     setTestingWorkflow('students');
     db.addAutomationLog({
       trigger_name: 'SW-08: Student Management (Search Test)',
-      source: 'n8n',
-      payload_summary: 'إرسال استعلام بحث بالاسم "Ahmed" إلى ورك فلو إدارة الطلاب n8n',
+      source: 'backend',
+      payload_summary: 'إرسال استعلام بحث بالاسم "Ahmed" إلى مسار الـ API إدارة الطلاب Backend API',
       status: 'success',
     });
-    const res = await callStudentWorkflow('student.search', { search: 'Ahmed', limit: 5 });
+    const res = await callStudentApi('student.search', { search: 'Ahmed', limit: 5 });
     setAutomationLogs(db.getAutomationLogs());
     setAutoSimMsg(
       res.success
-        ? '✅ تم استلام رد ناجح من ورك فلو إدارة الطلاب (SW-08)!'
-        : '⚠️ تم إرسال الطلب لـ n8n (تأكد من تشغيل n8n أو وضع الاختبار): ' + (res.error || '')
+        ? '✅ تم استلام رد ناجح من مسار الـ API إدارة الطلاب (SW-08)!'
+        : '⚠️ تم إرسال الطلب لـ Backend API (تأكد من تشغيل Backend API أو وضع الاختبار): ' + (res.error || '')
     );
     setTestingWorkflow(null);
     setTimeout(() => setAutoSimMsg(''), 5000);
@@ -204,12 +204,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
     setTestingWorkflow('audit');
     db.addAutomationLog({
       trigger_name: 'SW-06: Audit Logging Test',
-      source: 'n8n',
-      payload_summary: 'تسجيل حدث تدقيق جديد عبر ورك فلو Audit Logging في Supabase',
+      source: 'backend',
+      payload_summary: 'تسجيل حدث تدقيق جديد عبر مسار الـ API Audit Logging في Supabase',
       status: 'success',
     });
     const isUuid = (val: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(val);
-    const res = await callAuditWorkflow({
+    const res = await callAuditApi({
       action: 'audit.admin_health_check',
       entity_type: 'system',
       actor_id: isUuid(currentAdmin.id) ? currentAdmin.id : null,
@@ -219,8 +219,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
     setAutomationLogs(db.getAutomationLogs());
     setAutoSimMsg(
       res.success
-        ? '✅ تم تسجيل حدث التدقيق بنجاح في Supabase عبر n8n (SW-06)!'
-        : '⚠️ تم إرسال الطلب لـ n8n (تأكد من تشغيل n8n): ' + (res.error || '')
+        ? '✅ تم تسجيل حدث التدقيق بنجاح في Supabase عبر Backend API (SW-06)!'
+        : '⚠️ تم إرسال الطلب لـ Backend API (تأكد من تشغيل Backend API): ' + (res.error || '')
     );
     setTestingWorkflow(null);
     setTimeout(() => setAutoSimMsg(''), 5000);
@@ -230,19 +230,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
     setTestingWorkflow('auth');
     db.addAutomationLog({
       trigger_name: 'WF-03: Auth & Access Control Check',
-      source: 'n8n',
-      payload_summary: 'فحص صلاحيات الوصول ورتبة الحساب عبر ورك فلو Auth & Access',
+      source: 'backend',
+      payload_summary: 'فحص صلاحيات الوصول ورتبة الحساب عبر مسار الـ API Auth & Access',
       status: 'success',
     });
-    const res = await callAuthWorkflow({
+    const res = await callAuthApi({
       access_token: 'test_token',
       required_roles: ['admin'],
     });
     setAutomationLogs(db.getAutomationLogs());
     setAutoSimMsg(
       res.success
-        ? '✅ تم فحص الصلاحيات والتوثيق بنجاح عبر n8n (WF-03)!'
-        : '⚠️ تم إرسال الطلب لـ n8n: ' + (res.error || '')
+        ? '✅ تم فحص الصلاحيات والتوثيق بنجاح عبر Backend API (WF-03)!'
+        : '⚠️ تم إرسال الطلب لـ Backend API: ' + (res.error || '')
     );
     setTestingWorkflow(null);
     setTimeout(() => setAutoSimMsg(''), 5000);
@@ -252,16 +252,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
     setTestingWorkflow('agent-chat');
     db.addAutomationLog({
       trigger_name: 'AI-Agents: Multi-Persona Hub (Student Chat)',
-      source: 'n8n',
-      payload_summary: 'إرسال سؤال للمساعد الذكي متعدد الأدوار عبر n8n',
+      source: 'backend',
+      payload_summary: 'إرسال سؤال للمساعد الذكي متعدد الأدوار عبر Backend API',
       status: 'success',
     });
-    const res = await callAgentChatWorkflow('student', 'ما هي قوانين الحركة الأساسية؟');
+    const res = await callAgentChatApi('student', 'ما هي قوانين الحركة الأساسية؟');
     setAutomationLogs(db.getAutomationLogs());
     setAutoSimMsg(
       res.success
-        ? '✅ تم استلام رد ناجح من ورك فلو المساعد الذكي متعدد الأدوار (AI Agents Hub)!'
-        : '⚠️ تم إرسال الطلب لـ n8n: ' + (res.error || '')
+        ? '✅ تم استلام رد ناجح من مسار الـ API المساعد الذكي متعدد الأدوار (AI Agents Hub)!'
+        : '⚠️ تم إرسال الطلب لـ Backend API: ' + (res.error || '')
     );
     setTestingWorkflow(null);
     setTimeout(() => setAutoSimMsg(''), 5000);
@@ -271,16 +271,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
     setTestingWorkflow('rag');
     db.addAutomationLog({
       trigger_name: 'RAG: Semantic Curriculum Search',
-      source: 'n8n',
-      payload_summary: 'بحث دلالي ذكي في مذكرات المنهج عبر ورك فلو Material & RAG Hub',
+      source: 'backend',
+      payload_summary: 'بحث دلالي ذكي في مذكرات المنهج عبر مسار الـ API Material & RAG Hub',
       status: 'success',
     });
-    const res = await callRagSearchWorkflow('قوانين الضغط والغازات');
+    const res = await callRagSearchApi('قوانين الضغط والغازات');
     setAutomationLogs(db.getAutomationLogs());
     setAutoSimMsg(
       res.success
-        ? '✅ تم استلام نتائج البحث الدلالي بنجاح من ورك فلو RAG Hub!'
-        : '⚠️ تم إرسال الطلب لـ n8n: ' + (res.error || '')
+        ? '✅ تم استلام نتائج البحث الدلالي بنجاح من مسار الـ API RAG Hub!'
+        : '⚠️ تم إرسال الطلب لـ Backend API: ' + (res.error || '')
     );
     setTestingWorkflow(null);
     setTimeout(() => setAutoSimMsg(''), 5000);
@@ -290,16 +290,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
     setTestingWorkflow('exams');
     db.addAutomationLog({
       trigger_name: 'Exams: Assessment Draft Creation',
-      source: 'n8n',
-      payload_summary: 'توليد مسودة اختبار تفاعلي عبر ورك فلو Exams & Assessment Hub',
+      source: 'backend',
+      payload_summary: 'توليد مسودة اختبار تفاعلي عبر مسار الـ API Exams & Assessment Hub',
       status: 'success',
     });
-    const res = await callExamsWorkflow('exam.create_draft', { title: 'اختبار تجريبي' });
+    const res = await callExamsApi('exam.create_draft', { title: 'اختبار تجريبي' });
     setAutomationLogs(db.getAutomationLogs());
     setAutoSimMsg(
       res.success
-        ? '✅ تم استدعاء مسار الامتحانات والتقييم بنجاح عبر n8n!'
-        : '⚠️ تم إرسال الطلب لـ n8n: ' + (res.error || '')
+        ? '✅ تم استدعاء مسار الامتحانات والتقييم بنجاح عبر Backend API!'
+        : '⚠️ تم إرسال الطلب لـ Backend API: ' + (res.error || '')
     );
     setTestingWorkflow(null);
     setTimeout(() => setAutoSimMsg(''), 5000);
@@ -309,16 +309,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
     setTestingWorkflow('notify');
     db.addAutomationLog({
       trigger_name: 'Notifications: On-Demand Dispatch',
-      source: 'n8n',
-      payload_summary: 'إرسال تنبيه فوري عبر ورك فلو Notifications & Reports Hub',
+      source: 'backend',
+      payload_summary: 'إرسال تنبيه فوري عبر مسار الـ API Notifications & Reports Hub',
       status: 'success',
     });
-    const res = await callNotificationsWorkflow({ title: 'تنبيه تجريبي', message: 'فحص دورة الإشعارات' });
+    const res = await callNotificationsApi({ title: 'تنبيه تجريبي', message: 'فحص دورة الإشعارات' });
     setAutomationLogs(db.getAutomationLogs());
     setAutoSimMsg(
       res.success
-        ? '✅ تم إرسال الإشعار بنجاح عبر ورك فلو Notifications Hub!'
-        : '⚠️ تم إرسال الطلب لـ n8n: ' + (res.error || '')
+        ? '✅ تم إرسال الإشعار بنجاح عبر مسار الـ API Notifications Hub!'
+        : '⚠️ تم إرسال الطلب لـ Backend API: ' + (res.error || '')
     );
     setTestingWorkflow(null);
     setTimeout(() => setAutoSimMsg(''), 5000);
@@ -326,19 +326,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
 
   const handleSimulateWebhook = () => {
     db.addAutomationLog({
-      trigger_name: 'Test Webhook: n8n Pipeline Sync & Report Run',
-      source: 'n8n',
+      trigger_name: 'Test Webhook: Backend API Pipeline Sync & Report Run',
+      source: 'backend',
       payload_summary: 'فحص دوري لكافة درجات الطلاب ومزامنة بيانات الغياب والمصروفات مع جداول Google Sheets',
       status: 'success',
     });
-    // Send live ping to n8n webhook
-    sendN8nEvent('test_ping', {
+    // Send live ping to Backend API
+    dispatchBackendEvent('test_ping', {
       admin_name: currentAdmin.full_name,
       admin_id: currentAdmin.id,
       action: 'manual_pipeline_test',
     });
     setAutomationLogs(db.getAutomationLogs());
-    setAutoSimMsg('تم تشغيل سيناريو الأتمتة وإرساله لـ n8n المحلي وتوثيقه في السجل! ⚡');
+    setAutoSimMsg('تم تشغيل سيناريو الأتمتة وإرساله لـ Backend API المحلي وتوثيقه في السجل! ⚡');
     setTimeout(() => setAutoSimMsg(''), 4000);
   };
 
@@ -370,7 +370,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
           className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-2 transition-all cursor-pointer"
         >
           <Zap className="w-4 h-4" />
-          <span>تشغيل اختبار أتمتة n8n</span>
+          <span>تشغيل اختبار أتمتة Backend API</span>
         </button>
       </div>
 
@@ -424,7 +424,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
           { id: 'billing', label: '🔑 مراقبة المدفوعات والأكواد', icon: CreditCard },
           { id: 'teachers', label: '💼 صرف مستحقات المعلمين', icon: DollarSign },
           { id: 'complaints', label: `🎫 مكتب الشكاوى (${allComplaints.filter((c) => c.status !== 'resolved').length})`, icon: LifeBuoy },
-          { id: 'automation', label: '⚙️ مركز الأتمتة و n8n', icon: Cpu },
+          { id: 'automation', label: '⚙️ مركز العمليات والـ Backend API', icon: Cpu },
         ].map((tab) => {
           const TabIcon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -474,7 +474,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
             <div className="space-y-2.5 text-xs">
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
                 <span>Webhook: كويز مجتاز ➔ إشعار ولي الأمر بـ Gmail</span>
-                <span className="text-emerald-700 font-bold">متصل بـ n8n 🟢</span>
+                <span className="text-emerald-700 font-bold">متصل بـ Backend API 🟢</span>
               </div>
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
                 <span>Sync: رصد الدرجات ➔ شيت الكنترول المركزي Google Sheets</span>
@@ -957,7 +957,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
         </div>
       )}
 
-      {/* TAB 6: Automation & n8n */}
+      {/* TAB 6: Automation & Backend API */}
       {activeTab === 'automation' && (
         <div className="space-y-6">
           {/* Active Workflows Cards */}
@@ -1215,7 +1215,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
                   <span>⚙️ سجل أحداث خطوط الأتمتة والـ Webhooks المنفذة لحظياً</span>
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  توثيق فوري لعمليات التكامل بين موقع EduFlow و workflows فريق العمل على n8n
+                  توثيق فوري لعمليات التكامل بين موقع EduFlow و workflows فريق العمل على Backend API
                 </p>
               </div>
 

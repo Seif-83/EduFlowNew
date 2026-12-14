@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Profile, Session, Exam, Question, CourseMaterial } from '../../types/database';
 import { db } from '../../services/mockDatabase';
-import { sendN8nEvent } from '../../services/n8nService';
+import { dispatchBackendEvent } from '../../services/apiService';
 import { uploadMaterialFileToSupabase } from '../../services/supabaseClient';
 import { FloatingTeacherStudios } from './FloatingTeacherStudios';
 import { TeacherPricingPanel } from './TeacherPricingPanel';
@@ -242,8 +242,8 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
 
     db.recordAttendance(records);
 
-    // Notify students & parents and dispatch a SINGLE n8n event with all records
-    const allRecordsForN8n = records.map((r) => {
+    // Notify students & parents and dispatch a SINGLE Backend API event with all records
+    const allRecordsForBackend = records.map((r) => {
       const st = studentProfiles.find((p) => p.id === r.student_id);
       // In-app notifications
       if (r.status === 'absent' && st) {
@@ -274,14 +274,14 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
 
     const currentGroup = groups.find((g) => g.id === selectedGroupId) || groups[0];
 
-    // Single n8n webhook dispatch for the whole sheet
-    sendN8nEvent('attendance_marked', {
+    // Single Backend API dispatch for the whole sheet
+    dispatchBackendEvent('attendance_marked', {
       teacher_name: currentTeacher.full_name,
       teacher_id: currentTeacher.id,
       session_title: session?.title || 'الحصة الدراسية',
       group_name: currentGroup?.name || 'المجموعة الدراسية',
       date: new Date().toLocaleDateString('ar-EG'),
-      records: allRecordsForN8n,
+      records: allRecordsForBackend,
     });
 
     setAttendanceSuccessMsg(`تم بنجاح حفظ كشف الحضور والغياب لـ "${session?.title}" وتحديث بيانات أولياء الأمور فوراً! ☁️`);

@@ -26,7 +26,7 @@ import {
   AutomationLog,
   StudentFollowUpRecord,
 } from '../types/database';
-import { sendN8nEvent, callStudentWorkflow, callAuditWorkflow, callNotificationsWorkflow, callMaterialIngestWorkflow, callExamsWorkflow, callPaymentsWorkflow } from './n8nService';
+import { dispatchBackendEvent, callStudentApi, callAuditApi, callNotificationsApi, callMaterialIngestApi, callExamsApi, callPaymentsApi } from './apiService';
 import { supabase, supabaseAdmin, createUserInSupabase, createStudentInSupabase, resetSupabaseTestStudents, deleteAuthUserInSupabase, verifySupabasePassword, deleteMaterialFileFromSupabase } from './supabaseClient';
 import { diffAndPush, snapshotOnly, snapshotForServerRows, pullAll, pullFailed, fromDb, newUuid, isUuid, syncId } from './supabaseSync';
 
@@ -795,7 +795,7 @@ class MockDatabaseService {
     // The row already exists on the server (created above); the write-through
     // sync will upsert the same values once more, which is harmless.
 
-    callAuditWorkflow({
+    callAuditApi({
       action: `${data.role}.created`,
       entity_type: data.role,
       entity_id: res.id,
@@ -1039,17 +1039,17 @@ class MockDatabaseService {
       }
     }
 
-    // 2. Dispatch to n8n backend workflows
+    // 2. Dispatch to Backend API backend workflows
     if (role === 'student') {
-      callStudentWorkflow('student.create', {
+      callStudentApi('student.create', {
         student_id: newId,
         full_name: profile.full_name,
         email: profile.email,
         phone: profile.phone,
-      }).catch((err) => console.warn('n8n student.create dispatch note:', err));
+      }).catch((err) => console.warn('Backend API student.create dispatch note:', err));
     }
 
-    callAuditWorkflow({
+    callAuditApi({
       action: `${role}.registered`,
       entity_type: role,
       entity_id: newId,
@@ -1063,14 +1063,14 @@ class MockDatabaseService {
         role,
         registered_at: new Date().toISOString(),
       },
-    }).catch((err) => console.warn('n8n audit dispatch note:', err));
+    }).catch((err) => console.warn('Backend API audit dispatch note:', err));
 
-    callNotificationsWorkflow({
+    callNotificationsApi({
       title: `🎉 انضمام ${role === 'student' ? 'طالب' : role === 'teacher' ? 'معلم' : 'ولي أمر'} جديد`,
       message: `تم تسجيل حساب (${profile.full_name}) بنجاح في منصة EduFlow وتفعيله.`,
       notification_type: 'onboarding',
       user_ids: [newId],
-    }).catch((err) => console.warn('n8n notification dispatch note:', err));
+    }).catch((err) => console.warn('Backend API notification dispatch note:', err));
 
     this.state.currentUserId = newId;
     this.persist();
@@ -1221,14 +1221,14 @@ class MockDatabaseService {
       });
     });
 
-    // Dispatch to n8n Material Processing & Audit & Notifications
-    callMaterialIngestWorkflow({
+    // Dispatch to Backend API Material Processing & Audit & Notifications
+    callMaterialIngestApi({
       title: session.title,
       file_url: session.video_url || session.materials_url || '',
       group_id: session.group_id,
-    }).catch((err) => console.warn('n8n session material ingest note:', err));
+    }).catch((err) => console.warn('Backend API session material ingest note:', err));
 
-    callAuditWorkflow({
+    callAuditApi({
       action: 'session.created',
       entity_type: 'session',
       entity_id: newSession.id,
@@ -1420,11 +1420,11 @@ class MockDatabaseService {
     return { success: true, message: `تم حذف المذكرة "${mat.title}" نهائياً، ومش هتظهر للطلاب.${fileNote}` };
   }
 
-  // Register the attempt start on the server (n8n Exams Hub). Returns the
-  // server attempt_id, or null when n8n is unreachable (local demo data etc).
+  // Register the attempt start on the server (Backend API Exams Hub). Returns the
+  // server attempt_id, or null when Backend API is unreachable (local demo data etc).
   async startExamAttemptOnServer(examId: string, studentId: string): Promise<string | null> {
     try {
-      const res = await callExamsWorkflow('exam.start_attempt', {
+      const res = await callExamsApi('exam.start_attempt', {
         exam_id: examId,
         student_id: studentId,
       });
@@ -1432,7 +1432,7 @@ class MockDatabaseService {
         return res.data.attempt_id as string;
       }
     } catch {
-      // n8n offline — the submit will create the attempt row instead.
+      // Backend API offline — the submit will create the attempt row instead.
     }
     return null;
   }
@@ -1463,11 +1463,11 @@ class MockDatabaseService {
   }> {
     const exam = this.state.exams.find((e) => e.id === data.exam_id);
 
-    // 1) Server-first: the n8n Exams Hub grades against the questions stored in
+    // 1) Server-first: the Backend API Exams Hub grades against the questions stored in
     //    Supabase and writes the attempt row itself.
     let serverRes: any = null;
     try {
-      const res = await callExamsWorkflow('exam.submit_attempt', {
+      const res = await callExamsApi('exam.submit_attempt', {
         exam_id: data.exam_id,
         student_id: data.student_id,
         attempt_id: data.attempt_id || undefined,
@@ -1500,7 +1500,7 @@ class MockDatabaseService {
       passed = serverRes.passed;
       review = serverRes.review || [];
     } else {
-      // 2) Fallback: local grading (n8n offline or legacy non-UUID demo data).
+      // 2) Fallback: local grading (Backend API offline or legacy non-UUID demo data).
       const questions = exam?.questions || [];
       questions.forEach((q) => {
         const studentAns = data.answers[q.id] || '';
@@ -1555,13 +1555,13 @@ class MockDatabaseService {
     // Automated trigger log for parent report
     this.addAutomationLog({
       trigger_name: `Exam Submission -> Automation Parent Alert`,
-      source: 'n8n',
+      source: 'backend',
       payload_summary: `إرسال تقرير نتيجة ${data.student_name} في "${exam?.title}" بنسبة ${pct}% لبريد ${data.parent_email}`,
       status: 'success',
       target_email: data.parent_email,
     });
 
-    // NOTE: no exam_submitted dispatch here anymore — the n8n Exams Hub already
+    // NOTE: no exam_submitted dispatch here anymore — the Backend API Exams Hub already
     // persisted the graded attempt when graded_on_server is true, and calling
     // the legacy event would write a duplicate attempt row.
 
@@ -1721,10 +1721,10 @@ class MockDatabaseService {
   async approveTeacherEarning(earningId: string): Promise<void> {
     let serverRejected = false;
     try {
-      const res = await callPaymentsWorkflow('earning.approve', { earning_id: earningId });
+      const res = await callPaymentsApi('earning.approve', { earning_id: earningId });
       if (res.success && res.data && res.data.success === false) serverRejected = true;
     } catch {
-      // n8n offline — local fallback below.
+      // Backend API offline — local fallback below.
     }
     if (serverRejected) return;
     const e = this.state.teacherEarnings.find((te) => te.id === earningId);
@@ -1737,10 +1737,10 @@ class MockDatabaseService {
   async payTeacherEarning(earningId: string): Promise<void> {
     let serverRejected = false;
     try {
-      const res = await callPaymentsWorkflow('earning.pay', { earning_id: earningId });
+      const res = await callPaymentsApi('earning.pay', { earning_id: earningId });
       if (res.success && res.data && res.data.success === false) serverRejected = true;
     } catch {
-      // n8n offline — local fallback below.
+      // Backend API offline — local fallback below.
     }
     if (serverRejected) return;
     const e = this.state.teacherEarnings.find((te) => te.id === earningId);
@@ -1786,8 +1786,8 @@ class MockDatabaseService {
 
     this.state.complaints.unshift(complaint);
 
-    // Trigger n8n complaint triage workflow
-    sendN8nEvent('complaint_submitted', {
+    // Trigger Backend API complaint triage workflow
+    dispatchBackendEvent('complaint_submitted', {
       ticket_id: complaint.id,
       user_name: user?.full_name,
       user_role: user?.role,
@@ -1903,13 +1903,13 @@ class MockDatabaseService {
       status: 'success',
     });
 
-    callMaterialIngestWorkflow({
+    callMaterialIngestApi({
       title: mat.title,
       file_url: mat.file_url || '',
       group_id: mat.group_id,
-    }).catch((err) => console.warn('n8n material ingest note:', err));
+    }).catch((err) => console.warn('Backend API material ingest note:', err));
 
-    callAuditWorkflow({
+    callAuditApi({
       action: 'material.uploaded',
       entity_type: 'material',
       entity_id: mat.id,
@@ -1973,14 +1973,14 @@ class MockDatabaseService {
       status: 'success',
     });
 
-    callMaterialIngestWorkflow({
+    callMaterialIngestApi({
       title: mat.title,
       file_url: mat.file_url || '',
       teacher_id: data.teacher_id,
       group_id: mat.group_id,
-    }).catch((err) => console.warn('n8n teacher material ingest note:', err));
+    }).catch((err) => console.warn('Backend API teacher material ingest note:', err));
 
-    callAuditWorkflow({
+    callAuditApi({
       action: 'material.uploaded_by_teacher',
       entity_type: 'material',
       entity_id: mat.id,
@@ -2023,7 +2023,7 @@ class MockDatabaseService {
       student.teacher_name = undefined;
     }
 
-    callAuditWorkflow({
+    callAuditApi({
       action: 'student.removed_from_teacher',
       entity_type: 'student',
       entity_id: studentId,
@@ -2198,7 +2198,7 @@ class MockDatabaseService {
     this.state.aiMessages = this.state.aiMessages.filter((m) => !convIds.includes(m.conversation_id));
     if (this.state.currentUserId === userId) this.state.currentUserId = adminId;
 
-    callAuditWorkflow({
+    callAuditApi({
       action: `${role}.deleted`,
       entity_type: role,
       entity_id: userId,
@@ -2254,7 +2254,7 @@ class MockDatabaseService {
       this.state.enrollments = this.state.enrollments.filter((e) => e.student_id !== userId);
     }
 
-    callAuditWorkflow({
+    callAuditApi({
       action: 'user.role_changed',
       entity_type: 'profile',
       entity_id: userId,
@@ -2291,9 +2291,9 @@ class MockDatabaseService {
     };
     this.state.studentNotes.unshift(entry);
 
-    // Trigger n8n note notification workflow
+    // Trigger Backend API note notification workflow
     const parentProfile = this.state.profiles.find((p) => p.id === student?.parent_id);
-    sendN8nEvent('note_added', {
+    dispatchBackendEvent('note_added', {
       student_name: student?.full_name,
       student_id: studentId,
       teacher_name: teacher?.full_name,
@@ -2497,8 +2497,8 @@ class MockDatabaseService {
       }
     });
 
-    // 2. Trigger n8n Automation Workflow
-    sendN8nEvent('new_student_registered', {
+    // 2. Trigger Backend API Automation Workflow
+    dispatchBackendEvent('new_student_registered', {
       student_name: newStudent.full_name,
       student_id: newStudent.id,
       phone: newStudent.phone,
@@ -2549,13 +2549,13 @@ class MockDatabaseService {
       });
     });
 
-    callMaterialIngestWorkflow({
+    callMaterialIngestApi({
       title: newMaterial.title,
       file_url: newMaterial.file_url || '',
       group_id: newMaterial.group_id,
-    }).catch((err) => console.warn('n8n assistant material ingest note:', err));
+    }).catch((err) => console.warn('Backend API assistant material ingest note:', err));
 
-    callAuditWorkflow({
+    callAuditApi({
       action: 'material.uploaded_by_assistant',
       entity_type: 'material',
       entity_id: newMaterial.id,
@@ -2749,10 +2749,10 @@ class MockDatabaseService {
       });
     }
 
-    // Mirror the exam + its questions (with correct answers) to the n8n Exams
+    // Mirror the exam + its questions (with correct answers) to the Backend API Exams
     // Hub so server-side grading can read them from Supabase. Fire-and-forget:
-    // when n8n is offline, supabaseSync has already pushed the same rows.
-    callExamsWorkflow('exam.create_draft', {
+    // when Backend API is offline, supabaseSync has already pushed the same rows.
+    callExamsApi('exam.create_draft', {
       id: examId,
       session_id: data.session_id,
       title: newExam.title,

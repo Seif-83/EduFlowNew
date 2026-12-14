@@ -89,14 +89,14 @@ const roles = [
 
 const features = [
   { icon: CheckCircle2, color: 'text-emerald-400', title: 'دخول سريع لولي الأمر', desc: 'بدون تعقيد كلمة مرور؛ فقط ادخل رقم هاتف الطالب واستعرض تقريره الكامل.' },
-  { icon: Cpu, color: 'text-purple-400', title: 'أتمتة كاملة عبر n8n', desc: 'إرسال رسائل الغياب والشهادات لأولياء الأمور تلقائياً عبر خطوط الـ Webhook.' },
+  { icon: Cpu, color: 'text-purple-400', title: 'أتمتة متكاملة عبر خوادم السحابة', desc: 'إرسال رسائل الغياب والشهادات لأولياء الأمور تلقائياً عبر خطوط الـ Webhook.' },
   { icon: Award, color: 'text-blue-400', title: 'امتحانات تفاعلية', desc: 'تصحيح فوري، شرح الإجابات بالذكاء الاصطناعي، وشهادات إلكترونية للمتفوقين.' },
   { icon: CalendarCheck, color: 'text-amber-400', title: 'انضباط الحضور', desc: 'تنبيهات فورية لولي الأمر عند تكرار الغياب مع خطة متابعة للمساعد الأكاديمي.' },
 ];
 
 const stats = [
   { value: '4', label: 'بوابات متكاملة في منصة واحدة' },
-  { value: '7', label: 'مسارات أتمتة n8n تعمل لحظياً' },
+  { value: '7', label: 'مسارات Backend API سحابية تعمل لحظياً' },
   { value: '24/7', label: 'مساعد ذكاء اصطناعي للطالب' },
   { value: '100%', label: 'متابعة لحظية لولي الأمر' },
 ];
@@ -185,7 +185,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateToLogin }) =
           transition={{ duration: 0.6, delay: 0.16 }}
           className="text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed font-normal"
         >
-          منصة <strong className="text-white">EduFlow</strong> تربط الطالب والمعلم والمساعد الإداري وولي الأمر في بيئة متكاملة مدعومة بأتمتة <span className="text-purple-400 font-bold">n8n</span> الفورية والذكاء الاصطناعي.
+          منصة <strong className="text-white">EduFlow</strong> تربط الطالب والمعلم والمساعد الإداري وولي الأمر في بيئة متكاملة مدعومة بأتمتة <span className="text-purple-400 font-bold">Backend API</span> الفورية والذكاء الاصطناعي.
         </motion.p>
 
         {/* Quick Role Entrance Cards */}
@@ -311,7 +311,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateToLogin }) =
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p>© 2026 EduFlow LMS — جميع الحقوق محفوظة لمدارس اللغات والتعليم الذكي.</p>
           <div className="flex items-center gap-4 text-slate-400">
-            <span>مدعوم بـ n8n Webhook Engine</span>
+            <span>مدعوم بـ Backend API Engine</span>
             <span>•</span>
             <span>بوابة الطالب والمعلم وولي الأمر</span>
           </div>

@@ -361,7 +361,7 @@ export interface AiMessage {
 export interface AutomationLog {
   id: string;
   trigger_name: string;
-  source: 'n8n' | 'gemini' | 'webhook';
+  source: 'backend' | 'gemini' | 'api';
   payload_summary: string;
   status: 'success' | 'running' | 'failed';
   timestamp: string;

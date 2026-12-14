@@ -7,7 +7,7 @@
  * into the local store so data follows the user across devices.
  *
  * Uses the service-role client so writes pass RLS without an auth session.
- * (Acceptable for the graduation demo only - move behind n8n for production.)
+ * (Acceptable for the graduation demo only - move behind Serverless API routes for production.)
  */
 import { supabaseAdmin } from './supabaseClient';
 

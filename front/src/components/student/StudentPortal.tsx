@@ -26,7 +26,7 @@ import { fetchStudentCommerce, redeemCode, consumeView, currentPeriod } from '..
 import { generateLessonContent } from '../../services/aiGenerator';
 import { askTutor } from '../../services/tutorService';
 import { sounds } from '../../services/soundEffects';
-import { sendN8nEvent } from '../../services/n8nService';
+import { dispatchBackendEvent } from '../../services/apiService';
 import { Flashcard3D } from '../common/Flashcard3D';
 import { ExamSolverModal } from '../common/ExamSolverModal';
 import { VideoPlayerModal } from '../common/VideoPlayerModal';
@@ -193,10 +193,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
       setLessonQuizSubmitted(false);
       setIsGenerating(false);
 
-      // Log automation trigger to n8n
+      // Log automation trigger to Backend API
       db.addAutomationLog({
         trigger_name: 'Webhook: Lesson & Quiz Generated',
-        source: 'n8n',
+        source: 'backend',
         payload_summary: `توليد محتوى تفاعلي للدرس "${lessonTitle}" بنجاح للطالب ${currentStudent.full_name}`,
         status: 'success',
       });
@@ -285,14 +285,14 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
     // Add automation log for audit and reporting
     db.addAutomationLog({
       trigger_name: 'AI Quiz Completed -> Parent Report',
-      source: 'n8n',
+      source: 'backend',
       payload_summary: `إرسال تقرير نتيجة الطالب ${currentStudent.full_name} (${score}/${total}) لبريد ولي الأمر`,
       status: 'success',
       target_email: currentStudent.parent_email || 'parent@eduflow.edu',
     });
 
-    // Dispatch real-time webhook event to local n8n automation
-    sendN8nEvent('exam_submitted', {
+    // Dispatch real-time webhook event to local Backend API automation
+    dispatchBackendEvent('exam_submitted', {
       student_name: currentStudent.full_name,
       student_id: currentStudent.id,
       exam_title: quizTitle,
@@ -351,7 +351,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
     setTimeout(() => setComplaintSuccessMsg(''), 4000);
   };
 
-  // Send AI Chat Message - Powered by n8n AI Agent Hub
+  // Send AI Chat Message - Powered by Backend API AI Agent Hub
   const handleSendChat = async (e: React.FormEvent) => {
     e.preventDefault();
     const query = chatInput.trim();
@@ -606,7 +606,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               مع شهادة تقدير فورية
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto mt-2 leading-relaxed">
-              منظومة متكاملة: توليد شرح منظم، بطاقات استذكار سريعة ثلاثية الأبعاد (3D Flashcards)، كويز تفاعلي بأصوات وشروحات فورية، وربط آلي مع بريد ولي الأمر وGoogle Sheets عبر n8n.
+              منظومة متكاملة: توليد شرح منظم، بطاقات استذكار سريعة ثلاثية الأبعاد (3D Flashcards)، كويز تفاعلي بأصوات وشروحات فورية، وربط آلي مع بريد ولي الأمر وGoogle Sheets عبر Backend API.
             </p>
           </div>
 
@@ -795,7 +795,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   🧠
                 </div>
                 <h3 className="text-xl font-black text-blue-950 mb-1">
-                  جاري التوليد بواسطة Gemini و n8n...
+                  جاري التوليد بواسطة Gemini و Backend API...
                 </h3>
                 <p className="text-xs text-slate-500 mb-6">
                   نقوم الآن ببناء بيئة تعليمية متكاملة لدرسك في ثوانٍ معدودة
@@ -878,22 +878,27 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                   <BookOpen className="w-5 h-5 text-blue-600" />
                   <span>ملخص وشرح المنهج الأكاديمي</span>
                 </h4>
-                <p className="text-sm text-slate-700 leading-relaxed font-medium">
-                  {generatedLesson.summary}
-                </p>
+                <div
+                  dir={/[A-Za-z]/.test(generatedLesson.summary) && !/[\u0600-\u06FF]/.test(generatedLesson.summary) ? 'ltr' : 'rtl'}
+                  className="space-y-4"
+                >
+                  <p className="text-sm text-slate-700 leading-relaxed font-medium">
+                    {generatedLesson.summary}
+                  </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
-                  {generatedLesson.keyPoints.map((pt, i) => (
-                    <div
-                      key={i}
-                      className="bg-white p-3 rounded-xl border border-blue-100 text-xs font-bold text-slate-700 flex items-start gap-2 shadow-2xs"
-                    >
-                      <span className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] shrink-0 mt-0.5">
-                        {i + 1}
-                      </span>
-                      <span>{pt}</span>
-                    </div>
-                  ))}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                    {generatedLesson.keyPoints.map((pt, i) => (
+                      <div
+                        key={i}
+                        className="bg-white p-3 rounded-xl border border-blue-100 text-xs font-bold text-slate-700 flex items-start gap-2 shadow-2xs"
+                      >
+                        <span className="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] shrink-0 mt-0.5">
+                          {i + 1}
+                        </span>
+                        <span>{pt}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -918,7 +923,10 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
               </div>
 
               {/* Interactive Quiz Solver Section */}
-              <div className="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 sm:p-6 space-y-6">
+              <div
+                dir={/[A-Za-z]/.test(generatedLesson.questions?.[0]?.question || '') && !/[\u0600-\u06FF]/.test(generatedLesson.questions?.[0]?.question || '') ? 'ltr' : 'rtl'}
+                className="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 sm:p-6 space-y-6"
+              >
                 <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-slate-200">
                   <div>
                     <h4 className="font-black text-blue-950 text-base sm:text-lg flex items-center gap-2">
@@ -1026,7 +1034,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                       </p>
                       <p className="text-xs text-slate-500 mt-2">
                         ✉️ تم إرسال نسخة من الشهادة وتقرير الدرجات التفصيلي إلى بريد ولي الأمر:{' '}
-                        <strong>{currentStudent.parent_email || 'المسجل في النظام'}</strong> عبر أتمتة n8n.
+                        <strong>{currentStudent.parent_email || 'المسجل في النظام'}</strong> عبر أتمتة Backend API.
                       </p>
                     </div>
 
