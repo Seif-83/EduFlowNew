@@ -550,7 +550,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         </div>
                         <div className="min-w-0">
                           <div className="font-bold text-xs truncate">
-                            {item.emoji} {item.label}
+                            {item.label}
                           </div>
                           <div className={`text-[10px] mt-0.5 truncate ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>
                             {item.desc}
@@ -601,7 +601,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                             <Icon className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-black text-xs truncate">{item.emoji} {item.label}</div>
+                            <div className="font-black text-xs truncate"> {item.label}</div>
                             <div className={`text-[10px] mt-0.5 truncate ${isActive ? 'text-blue-100' : 'text-slate-500'}`}>{item.desc}</div>
                           </div>
                         </button>
