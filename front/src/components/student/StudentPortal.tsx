@@ -18,6 +18,12 @@ import {
   AlertTriangle,
   RotateCw,
   Award,
+  User,
+  Menu,
+  ChevronDown,
+  X,
+  Copy,
+  Check,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Profile, Session, Exam, Assignment, ExamAttempt } from '../../types/database';
@@ -64,6 +70,9 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   const [videoPlayInfo, setVideoPlayInfo] = useState<{ playNumber: number; remainingPlays: number } | null>(null);
   const [showSwitchTeacherModal, setShowSwitchTeacherModal] = useState(false);
   const [switchingTeacherBusy, setSwitchingTeacherBusy] = useState(false);
+  const [showUserDetailsModal, setShowUserDetailsModal] = useState(false);
+  const [showNavMenu, setShowNavMenu] = useState(false);
+  const [copiedStudentCode, setCopiedStudentCode] = useState(false);
 
   // AI Generator Form State
   const [grade, setGrade] = useState(currentStudent.grade_level || 'الصف الثاني الإعدادي');
@@ -372,7 +381,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   const attPercentage = Math.round(((presentCount + lateCount) / totalAtt) * 100);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 stagger">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 stagger">
       {/* Modern Student Hero Card */}
       <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-800 relative overflow-hidden">
         {/* Ambient lighting */}
@@ -389,35 +398,23 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 <h2 className="text-xl sm:text-2xl font-black text-white">
                   {currentStudent.full_name}
                 </h2>
-                <span className="bg-blue-500/20 text-blue-300 border border-blue-400/30 font-mono text-xs px-2.5 py-0.5 rounded-md font-bold">
-                  كود: #{currentStudent.id}
-                </span>
                 <span className="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span>طالب مسجل ومعتمد</span>
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-300 mt-2 flex items-center gap-3 flex-wrap">
-                <span className="font-bold text-white bg-white/10 px-2.5 py-0.5 rounded-lg border border-white/10">
-                  {currentStudent.grade_level}
-                </span>
-                <span>•</span>
-                <span className="bg-blue-600/30 text-blue-200 border border-blue-500/40 px-3 py-0.5 rounded-lg font-bold text-xs flex items-center gap-1.5">
-                  <span>👨‍🏫 المعلم المشرف:</span>
-                  <strong className="text-white">{currentStudent.teacher_name || db.getProfiles().find((p) => p.id === currentStudent.teacher_id)?.full_name || 'لم يتم تحديد معلم'}</strong>
-                  <button
-                    type="button"
-                    onClick={() => setShowSwitchTeacherModal(true)}
-                    className="mr-1.5 px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition-colors cursor-pointer"
-                  >
-                    تغيير المعلم 🔄
-                  </button>
-                </span>
-                <span>•</span>
-                <span className="text-slate-300">
-                  📱 هاتف الطالب: <strong className="text-white font-mono">{currentStudent.phone || 'مسجل'}</strong>
-                </span>
-              </p>
+              <div className="mt-2.5 flex items-center gap-2 flex-wrap">
+                
+                <button
+                  type="button"
+                  onClick={() => setShowUserDetailsModal(true)}
+                  className="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <User className="w-3.5 h-3.5 text-blue-300" />
+                  <span>تفاصيل المستخدم</span>
+                </button>
+                
+              </div>
             </div>
           </div>
 
@@ -429,13 +426,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 {attPercentage}%
               </div>
             </div>
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[95px]">
+            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 text-center min-w-0">
               <div className="text-xs text-slate-400 mb-1 font-semibold">الاختبارات</div>
               <div className="text-base sm:text-xl font-black text-blue-400">
                 {myExamAttempts.length} مكتمل
               </div>
             </div>
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[95px]">
+            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 text-center min-w-0">
               <div className="text-xs text-slate-400 mb-1 font-semibold">المحاضرات</div>
               <div className="text-base sm:text-xl font-black text-purple-400">
                 {sessions.length} متاحة
@@ -510,36 +507,115 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
         )}
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        {[
-          { id: 'sessions', label: '🎬 المحاضرات والفيديوهات', icon: Video },
-          { id: 'materials', label: '📚 المذكرات الدراسية', icon: BookOpen },
-          { id: 'assignments', label: '📝 الواجبات والأنشطة', icon: FileText },
-          { id: 'attendance', label: '📊 سجل الحضور والغياب', icon: CalendarCheck },
-          { id: 'generator', label: '⚡ المولد الذكي والبطاقات 3D', icon: Sparkles },
-          { id: 'payments', label: '🔑 فتح الحصص والأسعار', icon: CreditCard },
-          { id: 'complaints', label: '📩 الشكاوى والمقترحات', icon: LifeBuoy },
-        ].map((tab) => {
-          const TabIcon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
-              }`}
-            >
-              <TabIcon className="w-4 h-4 shrink-0" />
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* Dashboard Layout: Sticky Right Sidebar (Desktop) + Mobile Menu Button + Main Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-6 items-start">
+        {(() => {
+          const navItems = [
+            { id: 'sessions', label: 'المحاضرات والفيديوهات', desc: 'مشاهدة حصص الشرح والتسجيلات', icon: Video },
+            { id: 'materials', label: 'المذكرات الدراسية', desc: 'ملفات PDF ومراجعات المعلمين', icon: BookOpen },
+            { id: 'assignments', label: 'الواجبات والأنشطة', desc: 'رفع الحلول ومتابعة الدرجات', icon: FileText },
+            { id: 'attendance', label: 'سجل الحضور والغياب', desc: 'متابعة التزامك بالحصص', icon: CalendarCheck },
+            { id: 'generator', label: 'المولد الذكي والبطاقات 3D', desc: 'ملخصات واختبارات ذكية بالـ AI', icon: Sparkles },
+            { id: 'payments', label: 'فتح الحصص والأسعار', desc: 'أكواد التفعيل والاشتراكات', icon: CreditCard },
+            { id: 'complaints', label: 'الشكاوى والمقترحات', desc: 'التواصل المباشر مع الإدارة', icon: LifeBuoy },
+          ] as const;
+          const currentNav = navItems.find((n) => n.id === activeTab) || navItems[0];
+          const CurrentIcon = currentNav.icon;
 
+          return (
+            <>
+              {/* Desktop Sticky Right Sidebar */}
+              <aside className="hidden lg:block sticky top-24 bg-white border-2 border-slate-200 rounded-3xl p-4 shadow-sm space-y-2">
+                <div className="px-2 pb-2 mb-1 border-b border-slate-100">
+                  <h3 className="font-black text-slate-900 text-sm">🧭 أقسام البوابة</h3>
+                  <p className="text-[11px] text-slate-500 mt-0.5">تنقل سريع بين أدواتك الدراسية</p>
+                </div>
+                <div className="space-y-1.5">
+                  {navItems.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = activeTab === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveTab(item.id as typeof activeTab)}
+                        className={`w-full p-3 rounded-2xl text-right flex items-center gap-3 transition-all cursor-pointer ${
+                          isActive
+                            ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20'
+                            : 'hover:bg-slate-50 text-slate-700 border border-transparent hover:border-slate-200'
+                        }`}
+                      >
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-blue-600'}`}>
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-xs truncate">
+                            {item.emoji} {item.label}
+                          </div>
+                          <div className={`text-[10px] mt-0.5 truncate ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>
+                            {item.desc}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </aside>
+
+              {/* Mobile Menu Button & Dropdown */}
+              <div className="lg:hidden relative">
+                <div className="bg-white border-2 border-slate-200 rounded-2xl p-3 shadow-xs flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowNavMenu((v) => !v)}
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-xs shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-pointer"
+                  >
+                    {showNavMenu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                    <span>أقسام البوابة</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${showNavMenu ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  
+                </div>
+
+                {showNavMenu && (
+                  <div className="mt-2 bg-white border-2 border-blue-200 rounded-3xl p-3 shadow-2xl shadow-slate-900/10 grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in fade-in zoom-in-95 duration-150">
+                    {navItems.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveTab(item.id as typeof activeTab);
+                            setShowNavMenu(false);
+                          }}
+                          className={`p-3 rounded-2xl border-2 text-right flex items-center gap-3 transition-all cursor-pointer ${
+                            isActive
+                              ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20'
+                              : 'bg-slate-50/70 hover:bg-blue-50 text-slate-800 border-slate-200/80'
+                          }`}
+                        >
+                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isActive ? 'bg-white/20 text-white' : 'bg-white border border-slate-200 text-blue-600'}`}>
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-black text-xs truncate">{item.emoji} {item.label}</div>
+                            <div className={`text-[10px] mt-0.5 truncate ${isActive ? 'text-blue-100' : 'text-slate-500'}`}>{item.desc}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </>
+          );
+        })()}
+
+        {/* Main Content Column */}
+        <div className="min-w-0 space-y-6">
       {/* TAB: Study Materials (المذكرات) */}
       {activeTab === 'materials' && (
         <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 shadow-sm">
@@ -1591,6 +1667,8 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           </div>
         </div>
       )}
+        </div>
+      </div>
 
       {/* Interactive Exam Solver Modal */}
       {activeExamToSolve && (
@@ -1619,6 +1697,93 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
       {/* Floating Circular AI Smart Tutor (Bottom Right) */}
       <FloatingAiTutor currentStudent={currentStudent} />
+
+      {/* User Details Modal */}
+      {showUserDetailsModal && (
+        <ModalPortal className="bg-slate-900/70 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" dir="rtl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-2xl">
+                  {currentStudent.avatar || '👨‍🎓'}
+                </div>
+                <div>
+                  <h3 className="font-black text-slate-900 text-base">تفاصيل حساب الطالب</h3>
+                  <p className="text-xs text-slate-500">البيانات المسجلة والموثقة بالمنظومة</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowUserDetailsModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-2.5 text-xs">
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-bold">الاسم الكامل</span>
+                <span className="font-black text-slate-900">{currentStudent.full_name}</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-bold">الصف الدراسي</span>
+                <span className="font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-lg">
+                  {currentStudent.grade_level || 'غير محدد'}
+                </span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-bold">رقم الهاتف</span>
+                <span dir="ltr" className="font-mono font-bold text-slate-900">{currentStudent.phone || 'غير مسجل'}</span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-bold">البريد الإلكتروني</span>
+                <span dir="ltr" className="font-mono text-slate-700 truncate max-w-[210px]" title={currentStudent.email}>
+                  {currentStudent.email}
+                </span>
+              </div>
+              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+                <span className="text-slate-500 font-bold">كود الطالب</span>
+                <div className="flex items-center gap-1.5">
+                  <span dir="ltr" className="font-mono text-[11px] text-slate-700 truncate max-w-[165px]" title={currentStudent.id}>
+                    {currentStudent.id}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(currentStudent.id);
+                      setCopiedStudentCode(true);
+                      setTimeout(() => setCopiedStudentCode(false), 1800);
+                    }}
+                    className="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-blue-50 text-slate-600 cursor-pointer"
+                    title="نسخ كود الطالب"
+                  >
+                    {copiedStudentCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+              <div className="p-3 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-blue-700 font-bold block">المعلم المشرف</span>
+                  <span className="font-black text-slate-900 text-xs">
+                    {currentStudent.teacher_name || db.getProfiles().find((p) => p.id === currentStudent.teacher_id)?.full_name || 'لم يتم تحديد معلم'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowUserDetailsModal(false);
+                    setShowSwitchTeacherModal(true);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] cursor-pointer"
+                >
+                  تغيير المعلم 🔄
+                </button>
+              </div>
+            </div>
+          </div>
+        </ModalPortal>
+      )}
 
       {/* Switch Teacher Modal */}
       {showSwitchTeacherModal && (
