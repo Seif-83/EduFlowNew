@@ -42,6 +42,7 @@ export async function createUserInSupabase(userData: {
   password?: string;
   role?: 'student' | 'teacher' | 'parent' | 'assistant';
   subject?: string;
+  grade_level?: string;
 }): Promise<{ success: boolean; id?: string; error?: string }> {
   try {
     const role = userData.role || 'student';
@@ -73,6 +74,7 @@ export async function createUserInSupabase(userData: {
           role,
           phone: cleanPhone,
           ...(userData.subject ? { subject: userData.subject } : {}),
+          ...(userData.grade_level ? { grade_level: userData.grade_level } : {}),
         },
       }),
     });
@@ -147,8 +149,8 @@ export async function createUserInSupabase(userData: {
         email: cleanEmail,
         phone: cleanPhone,
         role,
-        // Round 12: a teacher's subject is stored in profiles.grade_level (existing column, no SQL needed).
-        ...(userData.subject ? { grade_level: userData.subject } : {}),
+        // Store teacher's subject & selected grades (or student's grade) in profiles.grade_level
+        ...((userData.grade_level || userData.subject) ? { grade_level: userData.grade_level || userData.subject } : {}),
       }),
     });
 

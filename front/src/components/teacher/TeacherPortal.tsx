@@ -18,7 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Profile, Session, Exam, Question, CourseMaterial } from '../../types/database';
-import { db } from '../../services/mockDatabase';
+import { db, parseTeacherGrades } from '../../services/mockDatabase';
 import { dispatchBackendEvent } from '../../services/apiService';
 import { uploadMaterialFileToSupabase } from '../../services/supabaseClient';
 import { FloatingTeacherStudios } from './FloatingTeacherStudios';
@@ -78,9 +78,11 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
     setTimeout(() => setRemoveStudentMsg(''), 3000);
   };
 
+  const teacherGrades = parseTeacherGrades(currentTeacher.grade_level);
+
   // Study materials (مذكرات) upload state
   const [matTitle, setMatTitle] = useState('');
-  const [matGrade, setMatGrade] = useState('الصف الأول الإعدادي');
+  const [matGrade, setMatGrade] = useState(teacherGrades[0] || 'الصف الأول الإعدادي');
   const [matFile, setMatFile] = useState<File | null>(null);
   const [matYoutubeUrl, setMatYoutubeUrl] = useState('');
   const [matDescription, setMatDescription] = useState('');
@@ -729,9 +731,9 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
                   onChange={(e) => setMatGrade(e.target.value)}
                   className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold"
                 >
-                  <option value="الصف الأول الإعدادي">الصف الأول الإعدادي (أولى إعدادي)</option>
-                  <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي (تانية إعدادي)</option>
-                  <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي (تالته إعدادي)</option>
+                  {teacherGrades.map((g) => (
+                    <option key={g} value={g}>{g}</option>
+                  ))}
                 </select>
               </div>
 

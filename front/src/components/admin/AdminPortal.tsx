@@ -86,6 +86,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
   const [staffPassword, setStaffPassword] = useState('');
   const [staffRole, setStaffRole] = useState<'teacher' | 'assistant'>('teacher');
   const [staffSubject, setStaffSubject] = useState('');
+  const [staffGrades, setStaffGrades] = useState<string[]>([]);
   const [staffBusy, setStaffBusy] = useState(false);
   const [staffMsg, setStaffMsg] = useState('');
   const [staffMsgOk, setStaffMsgOk] = useState(true);
@@ -97,7 +98,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
     setStaffMsg('');
     try {
       const res = await db.createStaffByAdmin(
-        { full_name: staffName, phone: staffPhone, email: staffEmail, password: staffPassword, role: staffRole, subject: staffSubject },
+        {
+          full_name: staffName,
+          phone: staffPhone,
+          email: staffEmail,
+          password: staffPassword,
+          role: staffRole,
+          subject: staffSubject,
+          grades: staffGrades,
+        },
         currentAdmin.id
       );
       setStaffMsg(res.message);
@@ -108,6 +117,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
         setStaffEmail('');
         setStaffPassword('');
         setStaffSubject('');
+        setStaffGrades([]);
         forceStaffListRefresh((n) => n + 1);
       }
     } catch (err: any) {
@@ -667,16 +677,63 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
                 className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold"
               />
               {staffRole === 'teacher' && (
-                <select
-                  value={staffSubject}
-                  onChange={(e) => setStaffSubject(e.target.value)}
-                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold"
-                >
-                  <option value="">اختار مادة المعلم...</option>
-                  {['لغة عربية', 'لغة إنجليزية', 'رياضيات', 'علوم', 'دراسات اجتماعية', 'لغة فرنسية', 'لغة ألمانية', 'فيزياء', 'كيمياء', 'أحياء', 'حاسب آلي', 'مادة أخرى'].map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
+                <>
+                  <select
+                    value={staffSubject}
+                    onChange={(e) => setStaffSubject(e.target.value)}
+                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold"
+                  >
+                    <option value="">اختار مادة المعلم...</option>
+                    {['لغة عربية', 'لغة إنجليزية', 'رياضيات', 'علوم', 'دراسات اجتماعية', 'لغة فرنسية', 'لغة ألمانية', 'فيزياء', 'كيمياء', 'أحياء', 'حاسب آلي', 'مادة أخرى'].map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+
+                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-700">
+                        المراحل الدراسية التي يدرسها المعلم (يمكن اختيار أكثر من مرحلة) *
+                      </span>
+                      {staffGrades.length > 0 && (
+                        <span className="text-[11px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
+                          {staffGrades.length} محدد
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        'المرحلة الابتدائية',
+                        'الصف الأول الإعدادي',
+                        'الصف الثاني الإعدادي',
+                        'الصف الثالث الإعدادي',
+                        'الصف الأول الثانوي',
+                        'الصف الثاني الثانوي',
+                        'الصف الثالث الثانوي',
+                      ].map((g) => {
+                        const selected = staffGrades.includes(g);
+                        return (
+                          <button
+                            key={g}
+                            type="button"
+                            onClick={() =>
+                              setStaffGrades((prev) =>
+                                prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]
+                              )
+                            }
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                              selected
+                                ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                                : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300'
+                            }`}
+                          >
+                            {selected ? '✓ ' : '+ '}
+                            {g}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
               )}
               <input
                 type="text"

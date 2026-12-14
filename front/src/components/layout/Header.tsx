@@ -57,8 +57,8 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="bg-white/80 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40" style={{ boxShadow: '0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.08)' }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+    <header className="bg-white/80 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40 pt-[env(safe-area-inset-top)]" style={{ boxShadow: '0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.08)' }}>
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand with 3D EduFlow Logo */}
         <EduFlowLogo size="md" />
 
@@ -80,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             {showNotifications && (
-              <div className="absolute left-0 sm:right-auto sm:left-0 mt-2 w-[calc(100vw-2.5rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <div className="fixed left-3 right-3 top-16 sm:top-auto sm:left-0 sm:right-auto sm:absolute mt-2 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <h4 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
                     <Bell className="w-4 h-4 text-blue-600" />

@@ -15,7 +15,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { Profile, CourseGroup, Session, Exam } from '../../types/database';
-import { db } from '../../services/mockDatabase';
+import { db, parseTeacherGrades } from '../../services/mockDatabase';
 import {
   ManualQuestionsEditor,
   ManualQuestionDraft,
@@ -71,10 +71,13 @@ export const FloatingTeacherStudios: React.FC<FloatingTeacherStudiosProps> = ({
   const [sessionError, setSessionError] = useState('');
   const [sessionSuccessMsg, setSessionSuccessMsg] = useState('');
 
+  const teacherGrades = parseTeacherGrades(currentTeacher.grade_level);
+
   // Exam Studio Form State
   const [examActiveTab, setExamActiveTab] = useState<'create' | 'bank'>('create');
   const [examMode, setExamMode] = useState<'ai' | 'manual' | 'upload'>('ai');
   const [examCurriculum, setExamCurriculum] = useState<'languages' | 'arabic'>('languages');
+  const [examGrade, setExamGrade] = useState(teacherGrades[0] || 'الصف الثاني الإعدادي');
   const [examTitle, setExamTitle] = useState('');
   const [examDuration, setExamDuration] = useState(15);
   const [examPassing, setExamPassing] = useState(70);
@@ -212,7 +215,7 @@ export const FloatingTeacherStudios: React.FC<FloatingTeacherStudiosProps> = ({
           : 'material_upload',
       curriculum_type: examCurriculum,
       material_url: examPdfUrl.trim() || undefined,
-      grade_level: 'الصف الثاني الإعدادي',
+      grade_level: examGrade,
       questions: questionsPayload,
     });
 
@@ -261,7 +264,7 @@ export const FloatingTeacherStudios: React.FC<FloatingTeacherStudiosProps> = ({
       {/* ======================================================== */}
       {isSessionStudioOpen && (
         <div
-          className="fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[580px] max-h-[82vh] bg-white/95 backdrop-blur-xl border-2 border-teal-200/90 rounded-3xl shadow-2xl shadow-teal-950/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-250 ease-out"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:right-6 z-50 sm:w-[580px] max-h-[calc(100dvh-6.5rem)] bg-white/95 backdrop-blur-xl border-2 border-teal-200/90 rounded-3xl shadow-2xl shadow-teal-950/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-250 ease-out"
           dir="rtl"
         >
           {/* Header */}
@@ -529,7 +532,7 @@ export const FloatingTeacherStudios: React.FC<FloatingTeacherStudiosProps> = ({
       {/* ======================================================== */}
       {isExamStudioOpen && (
         <div
-          className="fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[600px] max-h-[85vh] bg-white/95 backdrop-blur-xl border-2 border-purple-200/90 rounded-3xl shadow-2xl shadow-purple-950/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-250 ease-out"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:right-6 z-50 sm:w-[600px] max-h-[calc(100dvh-6.5rem)] bg-white/95 backdrop-blur-xl border-2 border-purple-200/90 rounded-3xl shadow-2xl shadow-purple-950/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-250 ease-out"
           dir="rtl"
         >
           {/* Header */}
@@ -606,6 +609,21 @@ export const FloatingTeacherStudios: React.FC<FloatingTeacherStudiosProps> = ({
 
             {examActiveTab === 'create' ? (
               <form onSubmit={handleAddExam} className="space-y-3.5 text-right">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                    الصف الدراسي المستهدف للاختبار:
+                  </label>
+                  <select
+                    value={examGrade}
+                    onChange={(e) => setExamGrade(e.target.value)}
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"
+                  >
+                    {teacherGrades.map((g) => (
+                      <option key={g} value={g}>{g}</option>
+                    ))}
+                  </select>
+                </div>
+
                 {/* Mode Selector */}
                 <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-2xl text-xs font-bold">
                   <button
@@ -836,7 +854,7 @@ export const FloatingTeacherStudios: React.FC<FloatingTeacherStudiosProps> = ({
       {/* ======================================================== */}
       {/* 3. THE FLOATING ACTION BUTTONS AT BOTTOM-RIGHT            */}
       {/* ======================================================== */}
-      <div className="fixed bottom-6 right-6 z-40 flex items-center gap-3">
+      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:right-6 z-40 flex items-center gap-2.5 sm:gap-3">
         {/* Floating Button 1: Sessions Studio (Emerald/Teal) */}
         <div className="relative group">
           <button

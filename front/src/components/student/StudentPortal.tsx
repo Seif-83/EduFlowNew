@@ -62,6 +62,8 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   const [activeExamToSolve, setActiveExamToSolve] = useState<Exam | null>(null);
   const [activeVideoSession, setActiveVideoSession] = useState<Session | null>(null);
   const [videoPlayInfo, setVideoPlayInfo] = useState<{ playNumber: number; remainingPlays: number } | null>(null);
+  const [showSwitchTeacherModal, setShowSwitchTeacherModal] = useState(false);
+  const [switchingTeacherBusy, setSwitchingTeacherBusy] = useState(false);
 
   // AI Generator Form State
   const [grade, setGrade] = useState(currentStudent.grade_level || 'الصف الثاني الإعدادي');
@@ -403,6 +405,13 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                 <span className="bg-blue-600/30 text-blue-200 border border-blue-500/40 px-3 py-0.5 rounded-lg font-bold text-xs flex items-center gap-1.5">
                   <span>👨‍🏫 المعلم المشرف:</span>
                   <strong className="text-white">{currentStudent.teacher_name || db.getProfiles().find((p) => p.id === currentStudent.teacher_id)?.full_name || 'لم يتم تحديد معلم'}</strong>
+                  <button
+                    type="button"
+                    onClick={() => setShowSwitchTeacherModal(true)}
+                    className="mr-1.5 px-2 py-0.5 rounded-md bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition-colors cursor-pointer"
+                  >
+                    تغيير المعلم 🔄
+                  </button>
                 </span>
                 <span>•</span>
                 <span className="text-slate-300">
@@ -413,8 +422,8 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           </div>
 
           {/* Quick Academic Stat Indicators */}
-          <div className="grid grid-cols-3 gap-3 w-full lg:w-auto">
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 text-center min-w-[95px]">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto">
+            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 text-center min-w-0">
               <div className="text-xs text-slate-400 mb-1 font-semibold">نسبة الحضور</div>
               <div className="text-base sm:text-xl font-black text-emerald-400">
                 {attPercentage}%
@@ -1610,6 +1619,73 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
       {/* Floating Circular AI Smart Tutor (Bottom Right) */}
       <FloatingAiTutor currentStudent={currentStudent} />
+
+      {/* Switch Teacher Modal */}
+      {showSwitchTeacherModal && (
+        <ModalPortal className="bg-slate-900/70 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" dir="rtl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-black text-slate-900 text-base">اختيار أو تغيير المعلم 👨‍🏫</h3>
+                <p className="text-xs text-slate-500 mt-0.5">اختر المعلم الذي تود عرض حصصه وامتحاناته ومذكراته الآن.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSwitchTeacherModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="space-y-2 max-h-72 overflow-y-auto">
+              {db.getTeachers().length === 0 ? (
+                <p className="text-xs text-slate-500 text-center py-4">لا يوجد معلمون مسجلون حالياً.</p>
+              ) : (
+                db.getTeachers().map((t) => {
+                  const isCur = t.id === currentStudent.teacher_id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      disabled={switchingTeacherBusy}
+                      onClick={async () => {
+                        setSwitchingTeacherBusy(true);
+                        try {
+                          const updated = await db.switchStudentTeacher(currentStudent.id, {
+                            id: t.id,
+                            full_name: t.full_name,
+                          });
+                          if (updated) onUpdateStudent({ ...updated });
+                          setShowSwitchTeacherModal(false);
+                        } finally {
+                          setSwitchingTeacherBusy(false);
+                        }
+                      }}
+                      className={`w-full text-right p-3 rounded-2xl border-2 transition-all flex items-center justify-between cursor-pointer ${
+                        isCur
+                          ? 'border-blue-600 bg-blue-50'
+                          : 'border-slate-200 hover:border-blue-300 bg-white'
+                      }`}
+                    >
+                      <div>
+                        <div className="font-bold text-sm text-slate-900">{t.full_name}</div>
+                        {t.grade_level && (
+                          <div className="text-[11px] text-slate-500 mt-0.5">{t.grade_level}</div>
+                        )}
+                      </div>
+                      {isCur && (
+                        <span className="text-[11px] font-bold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-full">
+                          الحالي
+                        </span>
+                      )}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </ModalPortal>
+      )}
     </div>
   );
 };

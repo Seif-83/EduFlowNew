@@ -36,6 +36,23 @@ import { diffAndPush, snapshotOnly, snapshotForServerRows, pullAll, pullFailed, 
 const STORAGE_KEY = 'eduflow_db_v5';
 const LEGACY_STORAGE_KEYS = ['eduflow_db', 'eduflow_db_v1', 'eduflow_db_v2', 'eduflow_db_v3', 'eduflow_db_v4'];
 
+export const ALL_GRADE_LEVELS = [
+  'المرحلة الابتدائية',
+  'الصف الأول الإعدادي',
+  'الصف الثاني الإعدادي',
+  'الصف الثالث الإعدادي',
+  'الصف الأول الثانوي',
+  'الصف الثاني الثانوي',
+  'الصف الثالث الثانوي',
+] as const;
+
+/** Extract the specific academic grades assigned to a teacher (falls back to all grades for legacy teachers). */
+export function parseTeacherGrades(gradeLevel?: string | null): string[] {
+  if (!gradeLevel) return [...ALL_GRADE_LEVELS];
+  const matched = ALL_GRADE_LEVELS.filter((g) => gradeLevel.includes(g));
+  return matched.length > 0 ? matched : [...ALL_GRADE_LEVELS];
+}
+
 // Seed Initial Database State
 // Round 11 (clean slate): the only built-in account is the admin. Teachers
 // and assistants are created by the admin from the admin portal and live in
@@ -718,7 +735,7 @@ class MockDatabaseService {
    * then mirrored into the local store for instant use on this device.
    */
   async createStaffByAdmin(
-    data: { full_name: string; phone: string; email?: string; password: string; role: 'teacher' | 'assistant'; subject?: string },
+    data: { full_name: string; phone: string; email?: string; password: string; role: 'teacher' | 'assistant'; subject?: string; grades?: string[] },
     adminId: string
   ): Promise<{ success: boolean; message: string; profile?: Profile }> {
     const name = (data.full_name || '').trim();
@@ -726,7 +743,12 @@ class MockDatabaseService {
     const password = (data.password || '').trim();
     const roleLabel = data.role === 'teacher' ? 'المعلم' : 'المساعد';
     const subject = data.role === 'teacher' ? (data.subject || '').trim() : '';
+    const grades = data.role === 'teacher' && Array.isArray(data.grades) ? data.grades.filter(Boolean) : [];
     if (data.role === 'teacher' && !subject) return { success: false, message: 'اختار مادة المعلم الأول' };
+    if (data.role === 'teacher' && grades.length === 0) return { success: false, message: 'اختار مرحلة دراسية واحدة على الأقل للمعلم' };
+    const teacherGradeSummary = data.role === 'teacher'
+      ? (grades.length > 0 ? `${subject} — ${grades.join('، ')}` : subject)
+      : undefined;
     if (!name) return { success: false, message: 'اكتب اسم ' + roleLabel + ' الأول' };
     if (!phone) return { success: false, message: 'اكتب رقم هاتف ' + roleLabel };
     if (password.length < 6) return { success: false, message: 'كلمة المرور لازم تكون 6 أحرف أو أرقام على الأقل' };
@@ -750,6 +772,7 @@ class MockDatabaseService {
       password,
       role: data.role,
       subject: subject || undefined,
+      grade_level: teacherGradeSummary,
     });
     if (!res.success || !res.id) {
       return {
@@ -783,7 +806,7 @@ class MockDatabaseService {
       role: data.role,
       avatar: data.role === 'teacher' ? '👨‍🏫' : '🧑‍💻',
       password,
-      grade_level: subject || undefined,
+      grade_level: teacherGradeSummary || undefined,
       created_at: new Date().toISOString(),
     };
     const existingIdx = this.state.profiles.findIndex((p) => p.id === res.id);
@@ -802,13 +825,13 @@ class MockDatabaseService {
       actor_id: adminId,
       actor_role: 'admin',
       source: 'EduFlow Admin Portal',
-      details: { full_name: name, phone, email: cleanEmail, subject },
+      details: { full_name: name, phone, email: cleanEmail, subject, grades },
     }).catch(() => {});
 
     this.persist();
     return {
       success: true,
-      message: `تم إنشاء حساب ${roleLabel} (${name})${subject ? ' - مادة ' + subject : ''} على السيرفر ✅ يقدر يدخل بالبريد ${cleanEmail} أو رقم ${phone} وكلمة المرور اللي حددتها.`,
+      message: `تم إنشاء حساب ${roleLabel} (${name})${teacherGradeSummary ? ' - ' + teacherGradeSummary : ''} على السيرفر ✅ يقدر يدخل بالبريد ${cleanEmail} أو رقم ${phone} وكلمة المرور اللي حددتها.`,
       profile,
     };
   }
@@ -964,6 +987,8 @@ class MockDatabaseService {
         email,
         password: pwd,
         role,
+        grade_level: data.grade_level,
+        subject: data.subject,
       });
       if (supaRes.success && supaRes.id) {
         newId = supaRes.id;
@@ -1091,6 +1116,48 @@ class MockDatabaseService {
       ...data,
       role: 'student',
     });
+  }
+
+  async switchStudentTeacher(
+    studentId: string,
+    teacher: { id: string; full_name: string },
+    groupId?: string
+  ): Promise<Profile | null> {
+    const stu = this.state.profiles.find((p) => p.id === studentId);
+    if (!stu) return null;
+
+    stu.teacher_id = teacher.id;
+    stu.teacher_name = teacher.full_name;
+
+    const targetGroupId =
+      groupId || this.state.groups.find((g) => g.teacher_id === teacher.id)?.id;
+    if (targetGroupId) {
+      const already = this.state.enrollments.find(
+        (e) => e.student_id === studentId && e.group_id === targetGroupId
+      );
+      const targetGroup = this.state.groups.find((g) => g.id === targetGroupId);
+      if (already) {
+        already.status = 'active';
+      } else {
+        this.state.enrollments.push({
+          id: newUuid(),
+          student_id: studentId,
+          group_id: targetGroupId,
+          enrolled_at: new Date().toISOString(),
+          status: 'active',
+          student_name: stu.full_name,
+          group_name: targetGroup?.name || 'المجموعة الدراسية',
+        });
+      }
+    }
+
+    try {
+      await supabaseAdmin.from('profiles').update({ teacher_id: teacher.id }).eq('id', studentId);
+    } catch {
+      // local state + sync will retry
+    }
+    this.persist();
+    return stu;
   }
 
   getProfiles(): Profile[] {

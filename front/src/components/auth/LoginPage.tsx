@@ -20,7 +20,7 @@ import {
   Laptop,
 } from 'lucide-react';
 import { Profile, CourseGroup } from '../../types/database';
-import { db } from '../../services/mockDatabase';
+import { db, ALL_GRADE_LEVELS, parseTeacherGrades } from '../../services/mockDatabase';
 import { supabaseAdmin } from '../../services/supabaseClient';
 import { EduFlowLogo } from '../common/EduFlowLogo';
 
@@ -44,6 +44,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [loginError, setLoginError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
+  // Student optional teacher selection on login (for students enrolled with multiple teachers)
+  const [loginTeacherId, setLoginTeacherId] = useState('');
+
   // Parent specific login state (Student Phone / ID)
   const [studentPhoneForParent, setStudentPhoneForParent] = useState('');
 
@@ -63,6 +66,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [teachersError, setTeachersError] = useState('');
   const [teachersReload, setTeachersReload] = useState(0);
   const [regSubject, setRegSubject] = useState('العلوم والفيزياء');
+  const [regTeacherGrades, setRegTeacherGrades] = useState<string[]>([]);
   const [regLinkedStudentPhone, setRegLinkedStudentPhone] = useState('');
   const [regSuccess, setRegSuccess] = useState('');
 
@@ -89,20 +93,36 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
     setTimeout(() => {
       const res = db.login(identifier, password);
-      const applyResult = (r: { success: boolean; profile?: any; error?: string }) => {
-        setIsLoading(false);
+      const applyResult = async (r: { success: boolean; profile?: any; error?: string }) => {
         if (r.success && r.profile) {
           // Verify role match if student/teacher tab
           if (activeTab === 'student' && r.profile.role !== 'student') {
+            setIsLoading(false);
             setLoginError('هذا الحساب ليس حساب طالب. يرجى اختيار التبويب المناسب لحسابك.');
             return;
           }
           if (activeTab === 'teacher' && r.profile.role === 'student') {
+            setIsLoading(false);
             setLoginError('هذا الحساب مسجل كطالب. يرجى تسجيل الدخول من تبويب الطالب.');
             return;
           }
+          if (activeTab === 'student' && loginTeacherId) {
+            const chosen = teacherOptions.find((t) => t.id === loginTeacherId);
+            if (chosen) {
+              const updated = await db.switchStudentTeacher(
+                r.profile.id,
+                { id: chosen.id, full_name: chosen.name },
+                chosen.groups[0]?.id
+              );
+              setIsLoading(false);
+              onLoginSuccess(updated || r.profile);
+              return;
+            }
+          }
+          setIsLoading(false);
           onLoginSuccess(r.profile);
         } else {
+          setIsLoading(false);
           setLoginError(r.error || 'فشل تسجيل الدخول. يرجى التحقق من صحة البيانات.');
         }
       };
@@ -142,7 +162,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   useEffect(() => {
-    if (activeTab !== 'register' || regRole !== 'student') return;
+    const needTeachers = activeTab === 'student' || (activeTab === 'register' && regRole === 'student');
+    if (!needTeachers) return;
     let cancelled = false;
     setTeachersLoading(true);
     setTeachersError('');
@@ -206,13 +227,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     try {
       const pwd = regPassword.trim() || '123456';
       const chosenTeacher = teacherOptions.find((t) => t.id === regTeacherId);
+      const allowedForChosen = chosenTeacher ? parseTeacherGrades(chosenTeacher.subject) : [...ALL_GRADE_LEVELS];
+      const teacherGradeValue =
+        regRole === 'teacher'
+          ? regTeacherGrades.length > 0
+            ? `${regSubject.trim()} — ${regTeacherGrades.join('، ')}`
+            : regSubject.trim()
+          : (allowedForChosen.includes(regGrade) ? regGrade : allowedForChosen[0]);
       const newProfile = await db.registerUserStandalone({
         full_name: regName.trim(),
         phone: regPhone.trim(),
         email: regEmail.trim(),
         password: pwd,
         role: regRole,
-        grade_level: regGrade,
+        grade_level: teacherGradeValue,
         group_id: regGroupId || undefined,
         teacher_id: regRole === 'student' ? regTeacherId : undefined,
         teacher_name: chosenTeacher ? chosenTeacher.name : undefined,
@@ -405,6 +433,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
               </div>
 
+              {teacherOptions.length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    اختيار المعلم عند الدخول (اختياري — لو مسجل مع أكثر من معلم)
+                  </label>
+                  <select
+                    value={loginTeacherId}
+                    onChange={(e) => setLoginTeacherId(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">المعلم المسجل حالياً بحسابك</option>
+                    {teacherOptions.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}{t.subject ? ` — ${t.subject}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="pt-2">
                 <button
                   type="submit"
@@ -499,6 +547,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   )}
                 </p>
               </div>
+
+              {teacherOptions.length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    اختيار المعلم عند الدخول (اختياري — لو مسجل مع أكثر من معلم)
+                  </label>
+                  <select
+                    value={loginTeacherId}
+                    onChange={(e) => setLoginTeacherId(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">المعلم المسجل حالياً بحسابك</option>
+                    {teacherOptions.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}{t.subject ? ` — ${t.subject}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="pt-2">
                 <button
@@ -603,6 +671,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </button>
                 </div>
               </div>
+
+              {teacherOptions.length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    اختيار المعلم عند الدخول (اختياري — لو مسجل مع أكثر من معلم)
+                  </label>
+                  <select
+                    value={loginTeacherId}
+                    onChange={(e) => setLoginTeacherId(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">المعلم المسجل حالياً بحسابك</option>
+                    {teacherOptions.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}{t.subject ? ` — ${t.subject}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="pt-2">
                 <button
@@ -715,39 +803,82 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </div>
                 </div>
 
-                {regRole === 'student' && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      الصف الدراسي *
-                    </label>
-                    <select
-                      value={regGrade}
-                      onChange={(e) => setRegGrade(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    >
-                      <option value="الصف الأول الإعدادي">الصف الأول الإعدادي</option>
-                      <option value="الصف الثاني الإعدادي">الصف الثاني الإعدادي</option>
-                      <option value="الصف الثالث الإعدادي">الصف الثالث الإعدادي</option>
-                      <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-                      <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-                      <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
-                    </select>
-                  </div>
-                )}
+                {regRole === 'student' && (() => {
+                  const chosenT = teacherOptions.find((t) => t.id === regTeacherId);
+                  const allowedGrades = chosenT ? parseTeacherGrades(chosenT.subject) : [...ALL_GRADE_LEVELS];
+                  return (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        الصف الدراسي *
+                        {chosenT && (
+                          <span className="text-[10px] text-teal-400 mr-1">(مراحل {chosenT.name})</span>
+                        )}
+                      </label>
+                      <select
+                        value={allowedGrades.includes(regGrade) ? regGrade : allowedGrades[0]}
+                        onChange={(e) => setRegGrade(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      >
+                        {allowedGrades.map((g) => (
+                          <option key={g} value={g}>{g}</option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                })()}
 
                 {regRole === 'teacher' && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      مادة التخصص *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={regSubject}
-                      onChange={(e) => setRegSubject(e.target.value)}
-                      placeholder="مثال: مادة الفيزياء والعلوم"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    />
+                  <div className="space-y-3 sm:col-span-2">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1">
+                        مادة التخصص *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={regSubject}
+                        onChange={(e) => setRegSubject(e.target.value)}
+                        placeholder="مثال: مادة الفيزياء والعلوم"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                        المراحل الدراسية التي تدرّسها (يمكن اختيار أكثر من مرحلة)
+                      </label>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          'المرحلة الابتدائية',
+                          'الصف الأول الإعدادي',
+                          'الصف الثاني الإعدادي',
+                          'الصف الثالث الإعدادي',
+                          'الصف الأول الثانوي',
+                          'الصف الثاني الثانوي',
+                          'الصف الثالث الثانوي',
+                        ].map((g) => {
+                          const selected = regTeacherGrades.includes(g);
+                          return (
+                            <button
+                              key={g}
+                              type="button"
+                              onClick={() =>
+                                setRegTeacherGrades((prev) =>
+                                  prev.includes(g) ? prev.filter((x) => x !== g) : [...prev, g]
+                                )
+                              }
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                                selected
+                                  ? 'bg-teal-600 text-white border-teal-400'
+                                  : 'bg-slate-950/70 text-slate-300 border-slate-700 hover:border-teal-500'
+                              }`}
+                            >
+                              {selected ? '✓ ' : '+ '}
+                              {g}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 )}
 
@@ -875,6 +1006,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   />
                 </div>
               </div>
+
+              {teacherOptions.length > 0 && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    اختيار المعلم عند الدخول (اختياري — لو مسجل مع أكثر من معلم)
+                  </label>
+                  <select
+                    value={loginTeacherId}
+                    onChange={(e) => setLoginTeacherId(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-slate-950/80 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">المعلم المسجل حالياً بحسابك</option>
+                    {teacherOptions.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}{t.subject ? ` — ${t.subject}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="pt-2">
                 <button
