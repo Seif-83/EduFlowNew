@@ -176,14 +176,29 @@ export async function createUserInSupabase(userData: {
 export async function uploadMaterialFileToSupabase(file: File, teacherId: string): Promise<{ success: boolean; url?: string; error?: string }> {
   try {
     const bucket = 'course-materials';
-    const safeName = file.name.replace(/[^\w.\-\u0600-\u06FF]+/g, '_');
-    const path = `materials/${teacherId}/${Date.now()}-${safeName}`;
+    const asciiName = file.name
+      .normalize('NFKD')
+      .replace(/[^\x00-\x7F]/g, '')
+      .replace(/[^a-zA-Z0-9._-]+/g, '_')
+      .replace(/^[_.-]+|[_.-]+$/g, '');
+    const safeName = (asciiName || 'material').slice(0, 120);
+    const safeTeacherId = (teacherId || 'unknown').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
+    const path = `materials/${safeTeacherId}/${Date.now()}-${safeName}`;
+    if (!path || path.startsWith('/') || path.includes('?') || path.includes('#')) {
+      return { success: false, error: 'Invalid storage object key' };
+    }
     const { error } = await supabaseAdmin.storage.from(bucket).upload(path, file, {
       cacheControl: '3600',
       contentType: file.type || 'application/octet-stream',
       upsert: false,
     });
     if (error) {
+      if (/invalid.*key|signature|jwt|apikey/i.test(error.message)) {
+        return {
+          success: false,
+          error: 'Supabase rejected the configured key. Replace VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, and VITE_SUPABASE_SERVICE_ROLE_KEY with keys from the same Supabase project.',
+        };
+      }
       return { success: false, error: error.message };
     }
     const { data } = supabaseAdmin.storage.from(bucket).getPublicUrl(path);
