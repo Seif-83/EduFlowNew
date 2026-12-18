@@ -109,7 +109,7 @@ export default function App() {
       />
 
       {/* Main Role-Based Content Area */}
-      <main className="flex-1 pb-16 animate-fade-in">
+      <main className="aurora-app flex-1 pb-16 animate-fade-in">
         {currentProfile.role === 'student' && (
           <StudentPortal
             currentStudent={currentProfile}
@@ -141,7 +141,7 @@ export default function App() {
             setCurrentView('landing');
             localStorage.setItem('eduflow_view', 'landing');
           }}
-          className="p-2.5 rounded-full bg-slate-900 text-slate-300 hover:text-white hover:bg-blue-600 transition-all border border-slate-700/50 shadow-xl cursor-pointer"
+          className="p-2.5 rounded-full bg-slate-900/80 backdrop-blur-xl text-slate-200 hover:text-white hover:bg-indigo-600 hover:scale-110 transition-all border border-white/10 shadow-xl shadow-indigo-900/30 cursor-pointer"
           title="الصفحة الرئيسية الترحيبية"
         >
           <Home className="w-4 h-4" />
@@ -150,17 +150,17 @@ export default function App() {
         {currentProfile.role === 'admin' && (
           <button
             onClick={() => setIsRoleModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl shadow-slate-900/30 hover:bg-teal-600 hover:scale-105 transition-all duration-200 border border-slate-700/50 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900/80 backdrop-blur-xl text-white text-xs font-bold shadow-xl shadow-indigo-900/30 hover:bg-violet-600 hover:scale-105 transition-all duration-200 border border-white/10 cursor-pointer"
             title="تبديل الحساب أو الصلاحية (خاص بالإدارة)"
           >
-            <ArrowLeftRight className="w-4 h-4 text-teal-400" />
+            <ArrowLeftRight className="w-4 h-4 text-cyan-300" />
             <span>تبديل الصلاحية (خاص بالإدارة)</span>
           </button>
         )}
 
         <button
           onClick={handleLogout}
-          className="p-2.5 rounded-full bg-slate-900 text-slate-300 hover:text-white hover:bg-rose-600 transition-all border border-slate-700/50 shadow-xl cursor-pointer"
+          className="p-2.5 rounded-full bg-slate-900/80 backdrop-blur-xl text-slate-200 hover:text-white hover:bg-rose-600 hover:scale-110 transition-all border border-white/10 shadow-xl shadow-indigo-900/30 cursor-pointer"
           title="تسجيل الخروج"
         >
           <LogIn className="w-4 h-4" />

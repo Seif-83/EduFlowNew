@@ -1,63 +1,38 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { useRef } from 'react';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from 'motion/react';
 import {
   GraduationCap,
   Users,
   Award,
   CalendarCheck,
-  Zap,
   ArrowLeft,
   Sparkles,
   BookOpen,
   CheckCircle2,
   Cpu,
-  LogIn,
   UserPlus,
   BellRing,
   BrainCircuit,
-  BarChart3,
   Wallet,
+  Bell,
+  Bot,
+  LogIn,
 } from 'lucide-react';
 import { EduFlowLogo } from '../common/EduFlowLogo';
+import { AuroraBackground, AnimatedCounter, Reveal, SpotlightCard, TiltCard } from '../common/AuroraKit';
 
 interface LandingPageProps {
   onNavigateToLogin: (initialTab?: 'student' | 'teacher' | 'parent' | 'register') => void;
 }
 
-const fadeUp = {
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
-};
-
-interface RoleAccent {
-  borderHover: string;
-  iconBox: string;
-  titleHover: string;
-  ctaText: string;
-}
-
-const ACCENTS: Record<'blue' | 'emerald' | 'purple', RoleAccent> = {
-  blue: {
-    borderHover: 'hover:border-blue-500/60',
-    iconBox: 'bg-blue-600/10 border-blue-500/20 text-blue-400 group-hover:bg-blue-600',
-    titleHover: 'group-hover:text-blue-400',
-    ctaText: 'text-blue-400',
-  },
-  emerald: {
-    borderHover: 'hover:border-emerald-500/60',
-    iconBox: 'bg-emerald-600/10 border-emerald-500/20 text-emerald-400 group-hover:bg-emerald-600',
-    titleHover: 'group-hover:text-emerald-400',
-    ctaText: 'text-emerald-400',
-  },
-  purple: {
-    borderHover: 'hover:border-purple-500/60',
-    iconBox: 'bg-purple-600/10 border-purple-500/20 text-purple-400 group-hover:bg-purple-600',
-    titleHover: 'group-hover:text-purple-400',
-    ctaText: 'text-purple-400',
-  },
-};
+/* ------------------------------- content -------------------------------- */
 
 const roles = [
   {
@@ -66,7 +41,8 @@ const roles = [
     title: 'بوابة الطالب',
     desc: 'محاضرات تفاعلية، امتحانات ذاتية التصحيح، بطاقات استذكار 3D، ومساعد دراسي بالذكاء الاصطناعي.',
     cta: 'دخول الطالب',
-    accent: 'blue' as const,
+    from: '#3b82f6',
+    to: '#6366f1',
   },
   {
     tab: 'parent' as const,
@@ -74,8 +50,9 @@ const roles = [
     title: 'بوابة ولي الأمر',
     desc: 'ادخل رقم هاتف ابنك لمتابعة نسبة الحضور، تقارير الغياب، درجات الاختبارات، وحالة المصروفات مباشرة.',
     cta: 'متابعة الطالب فوراً',
-    accent: 'emerald' as const,
-    badge: 'دخول برقم الطالب 📱',
+    from: '#06b6d4',
+    to: '#3b82f6',
+    badge: 'دخول برقم الطالب',
   },
   {
     tab: 'teacher' as const,
@@ -83,15 +60,16 @@ const roles = [
     title: 'المعلم والإدارة',
     desc: 'إدارة المجموعات والحصص، رصد غياب الطلاب، إعداد الامتحانات، وحساب العائد المالي للمحاضر.',
     cta: 'لوحة المعلم والمساعد',
-    accent: 'purple' as const,
+    from: '#8b5cf6',
+    to: '#d946ef',
   },
 ];
 
 const features = [
-  { icon: CheckCircle2, color: 'text-emerald-400', title: 'دخول سريع لولي الأمر', desc: 'بدون تعقيد كلمة مرور؛ فقط ادخل رقم هاتف الطالب واستعرض تقريره الكامل.' },
-  { icon: Cpu, color: 'text-purple-400', title: 'أتمتة متكاملة عبر خوادم السحابة', desc: 'إرسال رسائل الغياب والشهادات لأولياء الأمور تلقائياً عبر خطوط الـ Webhook.' },
-  { icon: Award, color: 'text-blue-400', title: 'امتحانات تفاعلية', desc: 'تصحيح فوري، شرح الإجابات بالذكاء الاصطناعي، وشهادات إلكترونية للمتفوقين.' },
-  { icon: CalendarCheck, color: 'text-amber-400', title: 'انضباط الحضور', desc: 'تنبيهات فورية لولي الأمر عند تكرار الغياب مع خطة متابعة للمساعد الأكاديمي.' },
+  { icon: CheckCircle2, from: '#34d399', to: '#06b6d4', title: 'دخول سريع لولي الأمر', desc: 'بدون تعقيد كلمة مرور؛ فقط ادخل رقم هاتف الطالب واستعرض تقريره الكامل.' },
+  { icon: Cpu, from: '#a78bfa', to: '#6366f1', title: 'أتمتة متكاملة عبر خوادم السحابة', desc: 'إرسال رسائل الغياب والشهادات لأولياء الأمور تلقائياً عبر خطوط الـ Webhook.' },
+  { icon: Award, from: '#60a5fa', to: '#22d3ee', title: 'امتحانات تفاعلية', desc: 'تصحيح فوري، شرح الإجابات بالذكاء الاصطناعي، وشهادات إلكترونية للمتفوقين.' },
+  { icon: CalendarCheck, from: '#fbbf24', to: '#fb7185', title: 'انضباط الحضور', desc: 'تنبيهات فورية لولي الأمر عند تكرار الغياب مع خطة متابعة للمساعد الأكاديمي.' },
 ];
 
 const stats = [
@@ -107,198 +85,421 @@ const steps = [
   { icon: BellRing, title: 'تابع كل جديد', desc: 'إشعارات فورية بالغياب والدرجات والمصروفات.' },
 ];
 
+/* ---------------------------- hero 3D scene ----------------------------- */
+
+/** One floating layer: parallax by cursor depth + idle bobbing. */
+const Layer: React.FC<{
+  sx: MotionValue<number>;
+  sy: MotionValue<number>;
+  depth: number;
+  bob?: number;
+  delay?: number;
+  className?: string;
+  children: React.ReactNode;
+}> = ({ sx, sy, depth, bob = 10, delay = 0, className = '', children }) => {
+  const x = useTransform(sx, (v) => v * depth);
+  const y = useTransform(sy, (v) => v * depth);
+  const reduce = useReducedMotion();
+  return (
+    <motion.div style={{ x, y }} className={`absolute ${className}`}>
+      <motion.div
+        initial={{ opacity: 0, y: 40, scale: 0.92 }}
+        animate={reduce ? { opacity: 1, y: 0, scale: 1 } : { opacity: 1, y: [0, -bob, 0], scale: 1 }}
+        transition={{
+          opacity: { duration: 0.7, delay },
+          scale: { duration: 0.7, delay },
+          y: reduce
+            ? { duration: 0.7, delay }
+            : { duration: 5 + delay * 3, repeat: Infinity, ease: 'easeInOut', delay: 0.7 + delay },
+        }}
+      >
+        {children}
+      </motion.div>
+    </motion.div>
+  );
+};
+
+const HeroScene: React.FC = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 70, damping: 16 });
+  const sy = useSpring(my, { stiffness: 70, damping: 16 });
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || e.pointerType === 'touch' || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    mx.set((e.clientX - r.left) / r.width - 0.5);
+    my.set((e.clientY - r.top) / r.height - 0.5);
+  };
+  const onLeave = () => {
+    mx.set(0);
+    my.set(0);
+  };
+
+  return (
+    <div
+      ref={ref}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className="relative w-full max-w-[540px] h-[430px] sm:h-[500px] mx-auto"
+      aria-hidden="true"
+    >
+      {/* glowing orb behind the cards */}
+      <div className="aurora-orb w-72 h-72 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+
+      {/* Main card — exam result */}
+      <Layer sx={sx} sy={sy} depth={26} bob={8} className="top-[14%] right-[6%] sm:right-[10%]">
+        <div className="glass-strong rounded-3xl p-5 w-[250px] sm:w-[280px] -rotate-2">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <div className="text-sm font-black text-white">امتحان العلوم</div>
+              <div className="text-[11px] text-slate-300/80 mt-0.5">الوحدة الثالثة · تصحيح فوري</div>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center">
+              <Award className="w-4.5 h-4.5 text-blue-300" />
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="relative w-[84px] h-[84px] shrink-0">
+              <svg viewBox="0 0 84 84" className="w-full h-full -rotate-90">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#22d3ee" />
+                    <stop offset="100%" stopColor="#8b5cf6" />
+                  </linearGradient>
+                </defs>
+                <circle cx="42" cy="42" r="34" fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="8" />
+                <motion.circle
+                  cx="42"
+                  cy="42"
+                  r="34"
+                  fill="none"
+                  stroke="url(#ringGrad)"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 0.92 }}
+                  transition={{ duration: 1.6, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center text-xl font-black text-white tabular-nums" dir="ltr">
+                92%
+              </div>
+            </div>
+            <div className="text-[11px] leading-relaxed text-slate-200/90">
+              <div className="font-bold text-emerald-300 mb-1">ممتاز — 23 من 25</div>
+              <div>شهادة التفوق جاهزة للإرسال لولي الأمر.</div>
+            </div>
+          </div>
+        </div>
+      </Layer>
+
+      {/* Parent notification */}
+      <Layer sx={sx} sy={sy} depth={46} bob={12} delay={0.25} className="top-[2%] left-0 sm:left-[2%]">
+        <div className="glass rounded-2xl p-3.5 w-[230px] rotate-3 flex items-start gap-3">
+          <div className="relative w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
+            <Bell className="w-4 h-4 text-emerald-300" />
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-900" />
+          </div>
+          <div className="text-[11px] leading-relaxed">
+            <div className="font-bold text-white">تم تسجيل حضور أحمد</div>
+            <div className="text-slate-300/80">وصل إلى الحصة الساعة 8:02 ص</div>
+          </div>
+        </div>
+      </Layer>
+
+      {/* AI tutor chat */}
+      <Layer sx={sx} sy={sy} depth={60} bob={14} delay={0.5} className="bottom-[2%] left-[2%] sm:left-[6%]">
+        <div className="glass-strong rounded-3xl p-4 w-[255px] sm:w-[285px] rotate-1">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-blue-500 flex items-center justify-center">
+              <Bot className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-xs font-black text-white">المساعد الذكي</span>
+            <span className="mr-auto flex items-center gap-1 text-[10px] text-emerald-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              متصل
+            </span>
+          </div>
+          <div className="space-y-2 text-[11px] leading-relaxed">
+            <div className="rounded-2xl rounded-tr-sm bg-white/10 px-3 py-2 text-slate-100 w-[85%]">إزاي أحل المعادلة دي؟</div>
+            <div className="rounded-2xl rounded-tl-sm bg-gradient-to-l from-blue-500/40 to-violet-500/40 border border-white/10 px-3 py-2 text-white mr-auto w-[92%]">
+              خلينا نبسّطها خطوة بخطوة، ابدأ بنقل الحدود المعلومة لطرف واحد…
+            </div>
+          </div>
+        </div>
+      </Layer>
+
+      {/* Small floating chip */}
+      <Layer sx={sx} sy={sy} depth={74} bob={9} delay={0.75} className="bottom-[26%] right-0 sm:right-[2%]">
+        <div className="glass rounded-full pl-4 pr-2 py-2 flex items-center gap-2 -rotate-3">
+          <div className="w-7 h-7 rounded-full bg-amber-400/20 border border-amber-300/30 flex items-center justify-center">
+            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          </div>
+          <span className="text-[11px] font-bold text-white">سلسلة 7 أيام متواصلة</span>
+        </div>
+      </Layer>
+    </div>
+  );
+};
+
+/* -------------------------------- page ---------------------------------- */
+
 export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateToLogin }) => {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans relative overflow-hidden" dir="rtl">
-      {/* Ambient background glows */}
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-blue-600/15 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute top-1/3 left-10 w-[450px] h-[450px] bg-indigo-600/15 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-[500px] h-[500px] bg-emerald-600/10 rounded-full blur-[160px] pointer-events-none" />
-      {/* Subtle grid overlay */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.15]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(148 163 184 / 0.08) 1px, transparent 1px)',
-          backgroundSize: '44px 44px',
-          maskImage: 'radial-gradient(ellipse 80% 60% at 50% 20%, black, transparent)',
-          WebkitMaskImage: 'radial-gradient(ellipse 80% 60% at 50% 20%, black, transparent)',
-        }}
-      />
+    <div className="min-h-screen bg-night-950 text-slate-100 flex flex-col font-sans relative overflow-hidden" dir="rtl">
+      <AuroraBackground />
 
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-50 backdrop-blur-xl bg-slate-950/75 border-b border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[4.5rem] py-3 flex items-center justify-center gap-2 sm:gap-4">
-          <div className="flex items-center gap-2 sm:gap-3">
+      {/* Top navigation */}
+      <header className="sticky top-0 z-50 backdrop-blur-xl bg-night-950/60 border-b border-white/[0.07]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[4.25rem] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
             <EduFlowLogo size="md" theme="dark" showSubtitle={false} />
-            <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/[0.06] text-sky-200 border border-white/10">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-pulse" />
               LMS 2.0 الذكي
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-  
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              onClick={() => onNavigateToLogin('student')}
+              className="btn-glass px-3.5 sm:px-5 py-2 text-xs sm:text-sm"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>تسجيل الدخول</span>
+            </button>
+            <button
+              onClick={() => onNavigateToLogin('register')}
+              className="btn-aurora hidden sm:inline-flex px-5 py-2 text-sm"
+            >
+              <span>ابدأ الآن</span>
+            </button>
           </div>
         </div>
       </header>
 
-      {/* HERO SECTION */}
-      <section className="relative z-10 pt-12 sm:pt-16 pb-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center flex flex-col justify-center items-center">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-700 text-emerald-300 text-[11px] sm:text-xs font-semibold mb-6 shadow-inner backdrop-blur-md max-w-[95vw] truncate"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
-          <span className="truncate">المنظومة التعليمية الذكية الأكثر تكاملاً لعام 2026</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-        </motion.div>
+      <main className="relative z-10 flex-1">
+        {/* ============================== HERO ============================== */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-20 pb-16 grid lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-6 items-center">
+          <div className="text-right">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="glass inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold text-sky-100 mb-6"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <span>المنظومة التعليمية الذكية الأكثر تكاملاً لعام 2026</span>
+            </motion.div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 26 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.08 }}
-          className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.35] sm:leading-[1.25] max-w-4xl mb-4 sm:mb-6"
-        >
-          تعليم ذكي، متابعة لحظية،{' '}
-          <span className="text-gradient-night">وتجربة تعليمية استثنائية</span>
-        </motion.h1>
+            <motion.h1
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.08 }}
+              className="text-[2.1rem] sm:text-5xl lg:text-[3.6rem] font-black text-white tracking-tight leading-[1.35] sm:leading-[1.3] mb-5"
+            >
+              تعليم ذكي، متابعة لحظية،
+              <br />
+              <span className="aurora-text">وتجربة تعليمية استثنائية</span>
+            </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 26 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.16 }}
-          className="text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed font-normal"
-        >
-          منصة <strong className="text-white">EduFlow</strong> تربط الطالب والمعلم والمساعد الإداري وولي الأمر في بيئة متكاملة مدعومة بأتمتة <span className="text-purple-400 font-bold">Backend API</span> الفورية والذكاء الاصطناعي.
-        </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.16 }}
+              className="text-slate-300 text-sm sm:text-lg max-w-xl mb-9 leading-relaxed"
+            >
+              منصة <strong className="text-white">EduFlow</strong> تربط الطالب والمعلم والمساعد الإداري وولي الأمر في بيئة
+              واحدة مدعومة بالأتمتة الفورية والذكاء الاصطناعي.
+            </motion.p>
 
-        {/* Quick Role Entrance Cards */}
-        <div className="w-full max-w-4xl grid grid-cols-1 sm:grid-cols-3 gap-4 mb-14">
-          {roles.map((role, i) => {
-            const Icon = role.icon;
-            const ac = ACCENTS[role.accent];
-            return (
-              <motion.div
-                key={role.tab}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.24 + i * 0.1 }}
-                onClick={() => onNavigateToLogin(role.tab)}
-                className={`group p-6 rounded-3xl bg-slate-900/80 border border-slate-800 ${ac.borderHover} hover:bg-slate-900/95 transition-all duration-300 cursor-pointer text-right flex flex-col justify-between shadow-xl shadow-black/40 hover:-translate-y-1.5 relative overflow-hidden`}
-              >
-                {role.badge && (
-                  <div className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-bold">
-                    {role.badge}
-                  </div>
-                )}
-                <div>
-                  <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center mb-4 group-hover:scale-110 group-hover:text-white transition-all ${ac.iconBox}`}>
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <h3 className={`text-lg font-black text-white mb-2 transition-colors ${ac.titleHover}`}>
-                    {role.title}
-                  </h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">{role.desc}</p>
-                </div>
-                <div className={`mt-5 flex items-center gap-1.5 text-xs font-bold group-hover:-translate-x-1 transition-transform ${ac.ctaText}`}>
-                  <span>{role.cta}</span>
-                  <ArrowLeft className="w-4 h-4" />
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Stats strip */}
-        <motion.div
-          {...fadeUp}
-          className="w-full max-w-4xl grid grid-cols-2 md:grid-cols-4 gap-3 mb-14"
-        >
-          {stats.map((s) => (
-            <div key={s.label} className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800/70 backdrop-blur-sm text-center">
-              <div className="text-2xl sm:text-3xl font-black text-gradient-night mb-1">{s.value}</div>
-              <div className="text-[11px] sm:text-xs text-slate-400 font-semibold leading-relaxed">{s.label}</div>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* How it works */}
-        <motion.div {...fadeUp} className="w-full max-w-4xl mb-14">
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <Zap className="w-5 h-5 text-amber-400" />
-            <h2 className="text-base sm:text-lg font-black text-white">تبدأ في ثلاث خطوات</h2>
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.24 }}
+              className="flex flex-wrap items-center gap-3"
+            >
+              <button onClick={() => onNavigateToLogin('register')} className="btn-aurora px-7 py-3.5 text-sm sm:text-base">
+                <UserPlus className="w-4.5 h-4.5" />
+                <span>سجّل طالب جديد</span>
+              </button>
+              <button onClick={() => onNavigateToLogin('parent')} className="btn-glass px-6 py-3.5 text-sm sm:text-base">
+                <Users className="w-4.5 h-4.5 text-cyan-300" />
+                <span>متابعة ولي الأمر</span>
+              </button>
+            </motion.div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 stagger">
+
+          <HeroScene />
+        </section>
+
+        {/* ============================== ROLES ============================== */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20" aria-labelledby="roles-title">
+          <Reveal className="text-center mb-10">
+            <h2 id="roles-title" className="text-2xl sm:text-3xl font-black text-white mb-2">
+              ادخل من بوابتك
+            </h2>
+            <p className="text-slate-400 text-sm">كل دور له لوحة مخصصة بكل ما يحتاجه.</p>
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5" style={{ perspective: 1200 }}>
+            {roles.map((role, i) => {
+              const Icon = role.icon;
+              return (
+                <Reveal key={role.tab} delay={i * 0.1}>
+                  <TiltCard
+                    onClick={() => onNavigateToLogin(role.tab)}
+                    ariaLabel={role.cta}
+                    className="glass rounded-3xl p-6 h-full cursor-pointer text-right flex flex-col justify-between overflow-hidden transition-colors duration-300 hover:border-white/25"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="absolute -top-16 -left-16 w-44 h-44 rounded-full opacity-25 group-hover:opacity-50 blur-3xl transition-opacity duration-500"
+                      style={{ background: `linear-gradient(135deg, ${role.from}, ${role.to})` }}
+                    />
+                    {role.badge && (
+                      <div className="absolute top-4 left-4 px-2.5 py-0.5 rounded-full bg-cyan-400/10 text-cyan-200 border border-cyan-300/20 text-[10px] font-bold">
+                        {role.badge}
+                      </div>
+                    )}
+                    <div className="relative" style={{ transform: 'translateZ(30px)' }}>
+                      <div
+                        className="w-[3.25rem] h-[3.25rem] rounded-2xl flex items-center justify-center mb-5"
+                        style={{ background: `linear-gradient(135deg, ${role.from}, ${role.to})`, boxShadow: `0 10px 24px -8px ${role.from}` }}
+                      >
+                        <Icon className="w-6 h-6 text-white" />
+                      </div>
+                      <h3 className="text-xl font-black text-white mb-2">{role.title}</h3>
+                      <p className="text-[13px] text-slate-300/80 leading-relaxed">{role.desc}</p>
+                    </div>
+                    <div className="relative mt-6 flex items-center gap-1.5 text-sm font-bold text-sky-200 group-hover:text-white group-hover:-translate-x-1 transition-all">
+                      <span>{role.cta}</span>
+                      <ArrowLeft className="w-4 h-4" />
+                    </div>
+                  </TiltCard>
+                </Reveal>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ============================== STATS ============================== */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+          <Reveal>
+            <div className="glass rounded-3xl grid grid-cols-2 md:grid-cols-4 divide-white/10 md:divide-x md:divide-x-reverse">
+              {stats.map((s, i) => (
+                <div
+                  key={s.label}
+                  className={`p-6 text-center ${i < 2 ? 'border-b border-white/10 md:border-b-0' : ''}`}
+                >
+                  <AnimatedCounter value={s.value} className="block text-4xl sm:text-5xl font-black aurora-text mb-2" />
+                  <div className="text-[11px] sm:text-xs text-slate-300/80 font-semibold leading-relaxed">{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </section>
+
+        {/* ============================ HOW IT WORKS ============================ */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-24" aria-labelledby="steps-title">
+          <Reveal className="text-center mb-12">
+            <h2 id="steps-title" className="text-2xl sm:text-3xl font-black text-white">
+              تبدأ في ثلاث خطوات
+            </h2>
+          </Reveal>
+
+          <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6">
+            {/* connecting line draws itself on scroll */}
+            <motion.div
+              aria-hidden="true"
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, margin: '-80px' }}
+              transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: 'right' }}
+              className="hidden sm:block absolute top-[2.35rem] right-[16.6%] left-[16.6%] h-px bg-gradient-to-l from-blue-400/70 via-violet-400/70 to-cyan-400/70"
+            />
             {steps.map((step, i) => {
               const Icon = step.icon;
               return (
-                <div key={step.title} className="relative p-5 rounded-2xl bg-slate-900/60 border border-slate-800/70 text-right">
-                  <div className="absolute -top-3 right-4 w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-xs font-black flex items-center justify-center shadow-lg shadow-emerald-900/50">
-                    {i + 1}
+                <Reveal key={step.title} delay={i * 0.12} className="relative text-center">
+                  <div className="relative mx-auto w-[4.7rem] h-[4.7rem] rounded-full glass-strong flex items-center justify-center mb-5">
+                    <Icon className="w-7 h-7 text-sky-200" />
+                    <span className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 text-white text-xs font-black flex items-center justify-center ring-4 ring-night-950">
+                      {i + 1}
+                    </span>
                   </div>
-                  <Icon className="w-6 h-6 text-emerald-400 mb-3" />
-                  <h4 className="text-sm font-black text-white mb-1">{step.title}</h4>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">{step.desc}</p>
-                </div>
+                  <h3 className="text-base font-black text-white mb-1.5">{step.title}</h3>
+                  <p className="text-[13px] text-slate-300/80 leading-relaxed max-w-[16rem] mx-auto">{step.desc}</p>
+                </Reveal>
               );
             })}
           </div>
-        </motion.div>
+        </section>
 
-        {/* Feature Highlights Grid */}
-        <motion.div
-          {...fadeUp}
-          className="w-full max-w-4xl p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-slate-900/60 to-slate-900/30 border border-slate-800/80 backdrop-blur-md mb-10"
-        >
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <BarChart3 className="w-5 h-5 text-emerald-400" />
-            <h2 className="text-base sm:text-lg font-black text-white">لماذا تختار منظومة EduFlow؟</h2>
-          </div>
+        {/* ============================== FEATURES ============================== */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-24" aria-labelledby="features-title">
+          <Reveal className="text-center mb-10">
+            <h2 id="features-title" className="text-2xl sm:text-3xl font-black text-white">
+              لماذا تختار منظومة EduFlow؟
+            </h2>
+          </Reveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-right stagger">
-            {features.map((f) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {features.map((f, i) => {
               const Icon = f.icon;
               return (
-                <div key={f.title} className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/60 hover:border-slate-700 transition-colors">
-                  <div className={`${f.color} mb-2`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h4 className="text-sm font-bold text-white mb-1">{f.title}</h4>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">{f.desc}</p>
-                </div>
+                <Reveal key={f.title} delay={i * 0.08}>
+                  <SpotlightCard className="glass rounded-3xl p-5 h-full text-right transition-colors duration-300 hover:border-white/25">
+                    <div
+                      className="w-11 h-11 rounded-xl flex items-center justify-center mb-4"
+                      style={{ background: `linear-gradient(135deg, ${f.from}33, ${f.to}33)`, border: `1px solid ${f.from}55` }}
+                    >
+                      <Icon className="w-5 h-5" style={{ color: f.from }} />
+                    </div>
+                    <h3 className="text-sm font-black text-white mb-1.5">{f.title}</h3>
+                    <p className="text-xs text-slate-300/75 leading-relaxed">{f.desc}</p>
+                  </SpotlightCard>
+                </Reveal>
               );
             })}
           </div>
-        </motion.div>
+        </section>
 
-        {/* CTA Banner */}
-        <motion.div {...fadeUp} className="flex flex-wrap items-center justify-center gap-4">
-          <button
-            onClick={() => onNavigateToLogin('register')}
-            className="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm transition-all flex items-center gap-2 cursor-pointer shadow-xl shadow-emerald-600/30 hover:scale-[1.03]"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>تسجيل طالب جديد في المنصة</span>
-          </button>
-          <button
-            onClick={() => onNavigateToLogin('student')}
-            className="px-6 py-3 rounded-2xl bg-slate-800/80 hover:bg-slate-700 text-white font-bold text-sm border border-slate-700 transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <Wallet className="w-4 h-4 text-amber-400" />
-            <span>استعرض حسابك الحالي</span>
-          </button>
-        </motion.div>
-      </section>
+        {/* ================================ CTA ================================ */}
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+          <Reveal>
+            <div className="p-px rounded-[2rem] bg-gradient-to-br from-blue-400/60 via-violet-400/40 to-cyan-300/60">
+              <div className="relative overflow-hidden rounded-[calc(2rem-1px)] bg-night-900/90 backdrop-blur-xl px-6 py-12 sm:py-14 text-center">
+                <div aria-hidden="true" className="aurora-orb w-64 h-64 -top-32 right-1/4 opacity-30" />
+                <h2 className="relative text-2xl sm:text-3xl font-black text-white mb-3">جاهز تبدأ رحلتك مع EduFlow؟</h2>
+                <p className="relative text-slate-300 text-sm mb-8">انضم الآن واستمتع بتجربة تعليمية ذكية ومتابعة لحظية.</p>
+                <div className="relative flex flex-wrap items-center justify-center gap-3">
+                  <button onClick={() => onNavigateToLogin('register')} className="btn-aurora px-7 py-3.5 text-sm sm:text-base">
+                    <UserPlus className="w-4.5 h-4.5" />
+                    <span>تسجيل طالب جديد في المنصة</span>
+                  </button>
+                  <button onClick={() => onNavigateToLogin('student')} className="btn-glass px-6 py-3.5 text-sm sm:text-base">
+                    <Wallet className="w-4.5 h-4.5 text-amber-300" />
+                    <span>استعرض حسابك الحالي</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+      </main>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-slate-800/80 bg-slate-950 py-6 text-center text-xs text-slate-500 mt-auto">
+      <footer className="relative z-10 border-t border-white/[0.07] bg-night-950/70 backdrop-blur py-6 text-center text-xs text-slate-400 mt-auto">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p>© 2026 EduFlow LMS — جميع الحقوق محفوظة لمدارس اللغات والتعليم الذكي.</p>
           <div className="flex items-center gap-4 text-slate-400">
             <span>مدعوم بـ Backend API Engine</span>
-            <span>•</span>
+            <span aria-hidden="true">•</span>
             <span>بوابة الطالب والمعلم وولي الأمر</span>
           </div>
         </div>

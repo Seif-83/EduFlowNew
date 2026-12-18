@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ActivePill, AnimatedCounter } from '../common/AuroraKit';
 import {
   Users,
   Award,
@@ -246,7 +247,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ currentParent }) => 
                     onClick={() => setSelectedChildId(c.id)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       c.id === selectedChildId
-                        ? 'bg-amber-600 text-white shadow-xs'
+                        ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-md shadow-indigo-500/25'
                         : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
                     }`}
                   >
@@ -308,10 +309,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ currentParent }) => 
       )}
 
       {/* Selected Child KPI Banner */}
-      <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-800 relative overflow-hidden">
-        {/* Glow Effects */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="aurora-hero rounded-3xl p-6 sm:p-7">
 
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="flex items-center gap-4 sm:gap-5">
@@ -353,27 +351,27 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ currentParent }) => 
 
           {/* 4 Stat KPI Widgets */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full lg:w-auto">
-            <div className="bg-white/5 hover:bg-white/10 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/10 transition-all">
+            <div className="bg-white/[0.07] hover:bg-white/[0.13] hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/15 transition-all">
               <span className="text-[11px] text-slate-300 block mb-1">نسبة الحضور</span>
-              <span className="text-xl font-black text-emerald-400">{attRate}%</span>
+              <span className="text-xl font-black text-emerald-400"><AnimatedCounter value={`${attRate}%`} /></span>
               <span className="text-[10px] text-slate-400 block mt-0.5">التزام تام</span>
             </div>
 
-            <div className="bg-white/5 hover:bg-white/10 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/10 transition-all">
+            <div className="bg-white/[0.07] hover:bg-white/[0.13] hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/15 transition-all">
               <span className="text-[11px] text-slate-300 block mb-1">متوسط الامتحانات</span>
-              <span className="text-xl font-black text-blue-400">{avgExamPct}%</span>
+              <span className="text-xl font-black text-blue-400"><AnimatedCounter value={`${avgExamPct}%`} /></span>
               <span className="text-[10px] text-slate-400 block mt-0.5">معدل تراكمي</span>
             </div>
 
-            <div className="bg-white/5 hover:bg-white/10 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/10 transition-all">
+            <div className="bg-white/[0.07] hover:bg-white/[0.13] hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/15 transition-all">
               <span className="text-[11px] text-slate-300 block mb-1">الاختبارات المنجزة</span>
-              <span className="text-xl font-black text-white">{childAttempts.length}</span>
+              <span className="text-xl font-black text-white"><AnimatedCounter value={childAttempts.length} /></span>
               <span className="text-[10px] text-slate-400 block mt-0.5">اختبارات وكويزات</span>
             </div>
 
-            <div className="bg-white/5 hover:bg-white/10 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/10 transition-all">
+            <div className="bg-white/[0.07] hover:bg-white/[0.13] hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/15 transition-all">
               <span className="text-[11px] text-slate-300 block mb-1">الحصص المفتوحة</span>
-              <span className="text-xl font-black text-emerald-400">{unlockedCount}</span>
+              <span className="text-xl font-black text-emerald-400"><AnimatedCounter value={unlockedCount} /></span>
               <span className="text-[10px] text-slate-400 block mt-0.5">بالدفع أو بكود</span>
             </div>
           </div>
@@ -395,14 +393,11 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ currentParent }) => 
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-amber-600 text-white shadow-md shadow-amber-600/20'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
-              }`}
+              className={`relative px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-colors cursor-pointer shrink-0 ${isActive ? 'text-white' : 'glass-light text-slate-700 hover:text-indigo-700'}`}
             >
-              <TabIcon className="w-4 h-4 shrink-0" />
-              <span>{tab.label}</span>
+              {isActive && <ActivePill layoutId="parent-tab-pill" />}
+              <TabIcon className="relative w-4 h-4 shrink-0" />
+              <span className="relative">{tab.label}</span>
             </button>
           );
         })}

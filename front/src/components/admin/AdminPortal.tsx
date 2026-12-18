@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ActivePill, AnimatedCounter } from '../common/AuroraKit';
 import {
   Shield,
   Users,
@@ -355,21 +356,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 stagger">
       {/* Admin Header */}
-      <div className="bg-white border-2 border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="aurora-hero rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-50 to-purple-100 text-purple-700 border-2 border-purple-200 flex items-center justify-center text-3xl shadow-sm shrink-0">
+          <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md text-white border-2 border-white/20 flex items-center justify-center text-3xl shadow-lg shrink-0">
             {currentAdmin.avatar || '⚡'}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg sm:text-xl font-black text-slate-900">
+              <h2 className="text-lg sm:text-xl font-black text-white">
                 {currentAdmin.full_name}
               </h2>
-              <span className="bg-purple-50 text-purple-800 border border-purple-200 text-xs font-bold px-2.5 py-0.5 rounded-full">
+              <span className="bg-violet-400/15 text-violet-200 border border-violet-300/30 text-xs font-bold px-2.5 py-0.5 rounded-full">
                 إدارة النظام العليا
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-300 mt-1">
               التحكم في المستخدمين، مراقبة المدفوعات والأكواد، مستحقات المعلمين، الشكاوى، وخطوط الأتمتة
             </p>
           </div>
@@ -377,7 +378,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
 
         <button
           onClick={handleSimulateWebhook}
-          className="px-4 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-2 transition-all cursor-pointer"
+          className="btn-aurora px-4 py-2.5 text-xs"
         >
           <Zap className="w-4 h-4" />
           <span>تشغيل اختبار أتمتة Backend API</span>
@@ -392,34 +393,34 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
 
       {/* KPI Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">إجمالي الطلاب</span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-blue-600">{studentsCount}</span>
+            <span className="text-2xl font-black text-blue-600"><AnimatedCounter value={`${studentsCount}`} /></span>
             <Users className="w-5 h-5 text-blue-500/50" />
           </div>
         </div>
 
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">المعلمون المعتمدون</span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-emerald-600">{teachersCount}</span>
+            <span className="text-2xl font-black text-emerald-600"><AnimatedCounter value={`${teachersCount}`} /></span>
             <Users className="w-5 h-5 text-emerald-500/50" />
           </div>
         </div>
 
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">مدفوعات الحصص المسجلة</span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-emerald-600">{totalCollected} EGP</span>
+            <span className="text-2xl font-black text-emerald-600"><AnimatedCounter value={`${totalCollected} EGP`} /></span>
             <CreditCard className="w-5 h-5 text-emerald-500/50" />
           </div>
         </div>
 
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">أكواد الفتح المستخدمة</span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-amber-600">{codesUsed}</span>
+            <span className="text-2xl font-black text-amber-600"><AnimatedCounter value={`${codesUsed}`} /></span>
             <AlertTriangle className="w-5 h-5 text-red-500/50" />
           </div>
         </div>
@@ -442,14 +443,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-purple-600 text-white shadow-md shadow-purple-600/20'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
-              }`}
+              className={`relative px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-colors cursor-pointer shrink-0 ${isActive ? 'text-white' : 'glass-light text-slate-700 hover:text-indigo-700'}`}
             >
-              <TabIcon className="w-4 h-4 shrink-0" />
-              <span>{tab.label}</span>
+              {isActive && <ActivePill layoutId="admin-tab-pill" />}
+              <TabIcon className="relative w-4 h-4 shrink-0" />
+              <span className="relative">{tab.label}</span>
             </button>
           );
         })}

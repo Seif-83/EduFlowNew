@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { ActivePill, AnimatedCounter } from '../common/AuroraKit';
 import {
   Sparkles,
   BookOpen,
@@ -383,10 +384,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 stagger">
       {/* Modern Student Hero Card */}
-      <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 text-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-800 relative overflow-hidden">
-        {/* Ambient lighting */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="aurora-hero rounded-3xl p-6 sm:p-7">
 
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="flex items-center gap-4 sm:gap-5">
@@ -420,22 +418,22 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
           {/* Quick Academic Stat Indicators */}
           <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto">
-            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 text-center min-w-0">
+            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md border border-white/15 text-center min-w-0 transition-colors">
               <div className="text-xs text-slate-400 mb-1 font-semibold">نسبة الحضور</div>
               <div className="text-base sm:text-xl font-black text-emerald-400">
-                {attPercentage}%
+                <AnimatedCounter value={`${attPercentage}%`} />
               </div>
             </div>
-            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 text-center min-w-0">
+            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md border border-white/15 text-center min-w-0 transition-colors">
               <div className="text-xs text-slate-400 mb-1 font-semibold">الاختبارات</div>
               <div className="text-base sm:text-xl font-black text-blue-400">
-                {myExamAttempts.length} مكتمل
+                <AnimatedCounter value={`${myExamAttempts.length} مكتمل`} />
               </div>
             </div>
-            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/5 border border-white/10 text-center min-w-0">
+            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md border border-white/15 text-center min-w-0 transition-colors">
               <div className="text-xs text-slate-400 mb-1 font-semibold">المحاضرات</div>
               <div className="text-base sm:text-xl font-black text-purple-400">
-                {sessions.length} متاحة
+                <AnimatedCounter value={`${sessions.length} متاحة`} />
               </div>
             </div>
           </div>
@@ -467,7 +465,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
             {assignedExams.map((exam) => (
               <div
                 key={exam.id}
-                className="bg-slate-50 hover:bg-white border-2 border-slate-200 hover:border-blue-400 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 transition-all hover:shadow-md"
+                className="bg-slate-50 hover:bg-white border-2 border-slate-200 hover:border-indigo-400 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 transition-all hover:shadow-lg hover:shadow-indigo-200/50 hover:-translate-y-0.5"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
@@ -497,7 +495,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
                 <button
                   onClick={() => setActiveExamToSolve(exam)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="btn-aurora w-full py-2.5 px-4 text-xs sm:text-sm"
                 >
                   <span>بدء حل الاختبار الآن ⏱️</span>
                 </button>
@@ -539,16 +537,17 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                         key={item.id}
                         type="button"
                         onClick={() => setActiveTab(item.id as typeof activeTab)}
-                        className={`w-full p-3 rounded-2xl text-right flex items-center gap-3 transition-all cursor-pointer ${
-                          isActive
-                            ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20'
-                            : 'hover:bg-slate-50 text-slate-700 border border-transparent hover:border-slate-200'
+                        className={`relative w-full p-3 rounded-2xl text-right flex items-center gap-3 transition-colors cursor-pointer ${
+                          isActive ? 'text-white' : 'hover:bg-indigo-50/70 text-slate-700'
                         }`}
                       >
-                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-blue-600'}`}>
+                        {isActive && (
+                          <ActivePill layoutId="student-nav-pill" className="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 shadow-lg shadow-indigo-500/30" />
+                        )}
+                        <div className={`relative w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isActive ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
                           <Icon className="w-4 h-4" />
                         </div>
-                        <div className="min-w-0">
+                        <div className="relative min-w-0">
                           <div className="font-bold text-xs truncate">
                             {item.label}
                           </div>
@@ -593,7 +592,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
                           }}
                           className={`p-3 rounded-2xl border-2 text-right flex items-center gap-3 transition-all cursor-pointer ${
                             isActive
-                              ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20'
+                              ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white border-transparent shadow-md shadow-indigo-500/25'
                               : 'bg-slate-50/70 hover:bg-blue-50 text-slate-800 border-slate-200/80'
                           }`}
                         >

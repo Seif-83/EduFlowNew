@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ActivePill, AnimatedCounter } from '../common/AuroraKit';
 import {
   Users,
   BookOpen,
@@ -321,21 +322,21 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 stagger">
       {/* Teacher Profile Banner */}
-      <div className="bg-white border-2 border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="aurora-hero rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100 text-emerald-700 border-2 border-emerald-200 flex items-center justify-center text-3xl shadow-sm shrink-0">
+          <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md text-white border-2 border-white/20 flex items-center justify-center text-3xl shadow-lg shrink-0">
             {currentTeacher.avatar || '👨‍🏫'}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg sm:text-xl font-black text-slate-900">
+              <h2 className="text-lg sm:text-xl font-black text-white">
                 {currentTeacher.full_name}
               </h2>
-              <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-2.5 py-0.5 rounded-full">
+              <span className="bg-emerald-400/15 text-emerald-200 border border-emerald-300/30 text-xs font-bold px-2.5 py-0.5 rounded-full">
                 معلم معتمد
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-300 mt-1">
               {currentTeacher.email} • لوحة إدارة الكورسات والمجموعات والتقييم الآلي
             </p>
           </div>
@@ -343,12 +344,12 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
 
         {/* Group Selector & Add New Group */}
         <div className="w-full sm:w-auto flex items-center gap-2 flex-wrap sm:flex-nowrap">
-          <span className="text-xs font-bold text-slate-500 shrink-0">المجموعة النشطة:</span>
+          <span className="text-xs font-bold text-slate-300 shrink-0">المجموعة النشطة:</span>
           <select
             value={selectedGroupId}
             onChange={(e) => setSelectedGroupId(e.target.value)}
             disabled={groups.length === 0}
-            className="p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 min-w-[160px] disabled:text-slate-400 disabled:cursor-not-allowed"
+            className="p-2.5 bg-white/95 border border-white/30 rounded-xl text-xs font-bold text-slate-900 min-w-[160px] disabled:text-slate-400 disabled:cursor-not-allowed"
           >
             {groups.length === 0 ? (
               <option value="">لا توجد مجموعات بعد</option>
@@ -362,7 +363,7 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
           </select>
           <button
             onClick={() => setIsAddGroupModalOpen(true)}
-            className="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer shrink-0"
+            className="btn-aurora px-3.5 py-2.5 text-xs gap-1.5 shrink-0"
             title="إضافة ميعاد ومجموعة دراسية جديدة للطلاب"
           >
             <Plus className="w-4 h-4" />
@@ -373,34 +374,34 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">الطلاب المسجلين</span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-blue-600">{totalStudents}</span>
+            <span className="text-2xl font-black text-blue-600"><AnimatedCounter value={`${totalStudents}`} /></span>
             <Users className="w-5 h-5 text-blue-500/50" />
           </div>
         </div>
 
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">الحصص المنشورة</span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-emerald-600">{publishedSessionsCount}</span>
+            <span className="text-2xl font-black text-emerald-600"><AnimatedCounter value={`${publishedSessionsCount}`} /></span>
             <BookOpen className="w-5 h-5 text-emerald-500/50" />
           </div>
         </div>
 
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">واجبات بانتظار التصحيح</span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-amber-600">{pendingSubmissions.length}</span>
+            <span className="text-2xl font-black text-amber-600"><AnimatedCounter value={`${pendingSubmissions.length}`} /></span>
             <FileCheck className="w-5 h-5 text-amber-500/50" />
           </div>
         </div>
 
-        <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+        <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">إجمالي المستحقات المالية</span>
           <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-purple-600">{totalEarned} EGP</span>
+            <span className="text-2xl font-black text-purple-600"><AnimatedCounter value={`${totalEarned} EGP`} /></span>
             <DollarSign className="w-5 h-5 text-purple-500/50" />
           </div>
         </div>
@@ -425,14 +426,11 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
                 setActiveTab(tab.id as typeof activeTab);
                 localStorage.setItem('eduflow_teacher_tab', tab.id);
               }}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-all cursor-pointer shrink-0 ${
-                isActive
-                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                  : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
-              }`}
+              className={`relative px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-colors cursor-pointer shrink-0 ${isActive ? 'text-white' : 'glass-light text-slate-700 hover:text-indigo-700'}`}
             >
-              <TabIcon className="w-4 h-4 shrink-0" />
-              <span>{tab.label}</span>
+              {isActive && <ActivePill layoutId="teacher-tab-pill" />}
+              <TabIcon className="relative w-4 h-4 shrink-0" />
+              <span className="relative">{tab.label}</span>
             </button>
           );
         })}

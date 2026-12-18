@@ -22,6 +22,7 @@ import {
 import { Profile, CourseGroup } from '../../types/database';
 import { db, ALL_GRADE_LEVELS, parseTeacherGrades } from '../../services/mockDatabase';
 import { supabaseAdmin } from '../../services/supabaseClient';
+import { AuroraBackground } from '../common/AuroraKit';
 import { EduFlowLogo } from '../common/EduFlowLogo';
 
 interface LoginPageProps {
@@ -263,22 +264,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   return (
     <div
-      className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center px-4 py-8 relative overflow-hidden selection:bg-blue-600 selection:text-white"
+      className="min-h-screen bg-night-950 text-slate-100 flex flex-col justify-center items-center px-4 py-8 relative overflow-hidden selection:bg-blue-600 selection:text-white"
       dir="rtl"
     >
-      {/* Background ambient lighting */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.15]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(148 163 184 / 0.08) 1px, transparent 1px)',
-          backgroundSize: '44px 44px',
-          maskImage: 'radial-gradient(ellipse 75% 60% at 50% 35%, black, transparent)',
-          WebkitMaskImage: 'radial-gradient(ellipse 75% 60% at 50% 35%, black, transparent)',
-        }}
-      />
+      {/* Background: aurora mesh */}
+      <AuroraBackground />
 
       {/* Top back button */}
       {onBackToHome && (
@@ -303,7 +293,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         </div>
 
         {/* Clean Center Auth Card */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/50 backdrop-blur-xl animate-fade-up" style={{ animationDelay: '0.12s' }}>
+        <div className="glass-strong rounded-3xl p-6 sm:p-8 animate-fade-up" style={{ animationDelay: '0.12s' }}>
           {/* Main Role Selector Tabs */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-950/80 rounded-2xl mb-6 border border-slate-800/80 text-xs font-bold">
             <button

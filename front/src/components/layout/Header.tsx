@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   GraduationCap,
   Users,
@@ -57,7 +58,9 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="bg-white/80 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-40 pt-[env(safe-area-inset-top)]" style={{ boxShadow: '0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.08)' }}>
+    <header className="relative bg-white/65 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/70 sticky top-0 z-40 pt-[env(safe-area-inset-top)]" style={{ boxShadow: '0 1px 2px rgb(30 41 100 / 0.04), 0 12px 32px -16px rgb(67 56 202 / 0.22)' }}>
+      {/* aurora hairline */}
+      <div aria-hidden="true" className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-l from-transparent via-indigo-400/60 to-transparent" />
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand with 3D EduFlow Logo */}
         <EduFlowLogo size="md" />
@@ -68,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="relative">
             <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 transition-colors"
+              className="relative p-2 rounded-xl border border-white/80 bg-white/60 hover:bg-white hover:shadow-md hover:shadow-indigo-200/50 text-slate-700 transition-all"
               title="الإشعارات"
             >
               <Bell className="w-5 h-5" />
@@ -79,8 +82,15 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </button>
 
+            <AnimatePresence>
             {showNotifications && (
-              <div className="fixed left-3 right-3 top-16 sm:top-auto sm:left-0 sm:right-auto sm:absolute mt-2 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 z-50 animate-in fade-in zoom-in-95 duration-150">
+              <motion.div
+                initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformOrigin: 'top left' }}
+                className="fixed left-3 right-3 top-16 sm:top-auto sm:left-0 sm:right-auto sm:absolute mt-2 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl shadow-indigo-900/15 border border-indigo-100 p-4 z-50">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <h4 className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
                     <Bell className="w-4 h-4 text-blue-600" />
@@ -107,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
                         key={n.id}
                         className={`p-3 rounded-xl border text-xs transition-colors ${
                           !n.is_read
-                            ? 'bg-blue-50/60 border-blue-200 text-slate-900'
+                            ? 'bg-indigo-50/70 border-indigo-200 text-slate-900'
                             : 'bg-white border-slate-100 text-slate-600'
                         }`}
                       >
@@ -122,8 +132,9 @@ export const Header: React.FC<HeaderProps> = ({
                     ))
                   )}
                 </div>
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
           </div>
 
           {/* Current Role Badge & Persona Switcher (Only Admin is permitted to switch roles) */}
