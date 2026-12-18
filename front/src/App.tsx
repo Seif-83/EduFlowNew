@@ -1,3 +1,4 @@
+import { LiquidBackdrop } from './components/common/AuroraKit';
 import React, { useState, useEffect } from 'react';
 import { db } from './services/mockDatabase';
 import { Profile } from './types/database';
@@ -100,7 +101,8 @@ export default function App() {
 
   // 3. Main Authenticated Application Dashboard
   return (
-    <div className="min-h-screen app-shell-bg text-slate-900 font-sans flex flex-col" dir="rtl">
+    <div className="min-h-screen app-shell-bg text-slate-900 font-sans flex flex-col relative isolate" dir="rtl">
+      <LiquidBackdrop />
       {/* Sticky Top Header */}
       <Header
         currentProfile={currentProfile}
@@ -135,7 +137,7 @@ export default function App() {
       </main>
 
       {/* Floating Navigation & Role Switcher */}
-      <div className="fixed bottom-5 left-5 z-40 flex items-center gap-2">
+      <div className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] lg:bottom-5 left-3 lg:left-5 z-40 flex items-center gap-2">
         <button
           onClick={() => {
             setCurrentView('landing');

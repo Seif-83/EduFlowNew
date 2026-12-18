@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { PortalLayout } from '../common/PortalNav';
 import { ActivePill, AnimatedCounter } from '../common/AuroraKit';
 import {
   Shield,
@@ -395,64 +396,53 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">إجمالي الطلاب</span>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-blue-600"><AnimatedCounter value={`${studentsCount}`} /></span>
-            <Users className="w-5 h-5 text-blue-500/50" />
+          <div className="flex items-center justify-between">
+            <span className="text-[1.75rem] leading-none font-black text-blue-600"><AnimatedCounter value={`${studentsCount}`} /></span>
+            <span className="kpi-chip kpi-chip-blue"><Users className="w-5 h-5" /></span>
           </div>
         </div>
 
         <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">المعلمون المعتمدون</span>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-emerald-600"><AnimatedCounter value={`${teachersCount}`} /></span>
-            <Users className="w-5 h-5 text-emerald-500/50" />
+          <div className="flex items-center justify-between">
+            <span className="text-[1.75rem] leading-none font-black text-emerald-600"><AnimatedCounter value={`${teachersCount}`} /></span>
+            <span className="kpi-chip kpi-chip-emerald"><Users className="w-5 h-5" /></span>
           </div>
         </div>
 
         <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">مدفوعات الحصص المسجلة</span>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-emerald-600"><AnimatedCounter value={`${totalCollected} EGP`} /></span>
-            <CreditCard className="w-5 h-5 text-emerald-500/50" />
+          <div className="flex items-center justify-between">
+            <span className="text-[1.75rem] leading-none font-black text-emerald-600"><AnimatedCounter value={`${totalCollected} EGP`} /></span>
+            <span className="kpi-chip kpi-chip-emerald"><CreditCard className="w-5 h-5" /></span>
           </div>
         </div>
 
         <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">أكواد الفتح المستخدمة</span>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-amber-600"><AnimatedCounter value={`${codesUsed}`} /></span>
-            <AlertTriangle className="w-5 h-5 text-red-500/50" />
+          <div className="flex items-center justify-between">
+            <span className="text-[1.75rem] leading-none font-black text-amber-600"><AnimatedCounter value={`${codesUsed}`} /></span>
+            <span className="kpi-chip kpi-chip-red"><AlertTriangle className="w-5 h-5" /></span>
           </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        {[
-          { id: 'overview', label: '📊 ملخص المنظومة', icon: Shield },
-          { id: 'users', label: '👥 إدارة المستخدمين والصلاحيات', icon: Users },
-          { id: 'addstaff', label: '➕ إضافة معلم / مساعد', icon: UserPlus },
-          { id: 'billing', label: '🔑 مراقبة المدفوعات والأكواد', icon: CreditCard },
-          { id: 'teachers', label: '💼 صرف مستحقات المعلمين', icon: DollarSign },
-          { id: 'complaints', label: `🎫 مكتب الشكاوى (${allComplaints.filter((c) => c.status !== 'resolved').length})`, icon: LifeBuoy },
-          { id: 'automation', label: '⚙️ مركز العمليات والـ Backend API', icon: Cpu },
-        ].map((tab) => {
-          const TabIcon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`relative px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-colors cursor-pointer shrink-0 ${isActive ? 'text-white' : 'glass-light text-slate-700 hover:text-indigo-700'}`}
-            >
-              {isActive && <ActivePill layoutId="admin-tab-pill" />}
-              <TabIcon className="relative w-4 h-4 shrink-0" />
-              <span className="relative">{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
+      <PortalLayout
+        title="لوحة الإدارة"
+        subtitle="إدارة المنظومة بالكامل"
+        items={[
+          { id: 'overview', label: '📊 ملخص المنظومة', icon: Shield, desc: 'نظرة عامة على المنظومة', short: 'الملخص' },
+          { id: 'users', label: '👥 إدارة المستخدمين والصلاحيات', icon: Users, desc: 'الحسابات والصلاحيات', short: 'المستخدمون' },
+          { id: 'addstaff', label: '➕ إضافة معلم / مساعد', icon: UserPlus, desc: 'إنشاء حسابات الفريق', short: 'إضافة' },
+          { id: 'billing', label: '🔑 مراقبة المدفوعات والأكواد', icon: CreditCard, desc: 'المدفوعات والأكواد', short: 'المدفوعات' },
+          { id: 'teachers', label: '💼 صرف مستحقات المعلمين', icon: DollarSign, desc: 'اعتماد مستحقات المعلمين', short: 'المستحقات' },
+          { id: 'complaints', label: `🎫 مكتب الشكاوى (${allComplaints.filter((c) => c.status !== 'resolved').length})`, icon: LifeBuoy, desc: 'الشكاوى والتذاكر', short: 'الشكاوى' },
+          { id: 'automation', label: '⚙️ مركز العمليات والـ Backend API', icon: Cpu, desc: 'العمليات والـ API', short: 'العمليات' },
+        ]}
+        active={activeTab}
+        onChange={(id) => setActiveTab(id as typeof activeTab)}
+        layoutId="admin-nav"
+      >
       {/* TAB 1: System Overview */}
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1420,6 +1410,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ currentAdmin }) => {
           </div>
         </div>
       )}
+      </PortalLayout>
     </div>
   );
 };

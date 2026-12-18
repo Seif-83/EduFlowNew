@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { PortalLayout } from '../common/PortalNav';
 import { ActivePill, AnimatedCounter } from '../common/AuroraKit';
 import {
   Sparkles,
@@ -418,19 +419,19 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
 
           {/* Quick Academic Stat Indicators */}
           <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto">
-            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md border border-white/15 text-center min-w-0 transition-colors">
+            <div className="p-2.5 sm:p-4 rounded-2xl liquid-dark text-center min-w-0">
               <div className="text-xs text-slate-400 mb-1 font-semibold">نسبة الحضور</div>
               <div className="text-base sm:text-xl font-black text-emerald-400">
                 <AnimatedCounter value={`${attPercentage}%`} />
               </div>
             </div>
-            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md border border-white/15 text-center min-w-0 transition-colors">
+            <div className="p-2.5 sm:p-4 rounded-2xl liquid-dark text-center min-w-0">
               <div className="text-xs text-slate-400 mb-1 font-semibold">الاختبارات</div>
               <div className="text-base sm:text-xl font-black text-blue-400">
                 <AnimatedCounter value={`${myExamAttempts.length} مكتمل`} />
               </div>
             </div>
-            <div className="p-2.5 sm:p-4 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-md border border-white/15 text-center min-w-0 transition-colors">
+            <div className="p-2.5 sm:p-4 rounded-2xl liquid-dark text-center min-w-0">
               <div className="text-xs text-slate-400 mb-1 font-semibold">المحاضرات</div>
               <div className="text-base sm:text-xl font-black text-purple-400">
                 <AnimatedCounter value={`${sessions.length} متاحة`} />
@@ -440,6 +441,22 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
         </div>
       </div>
 
+      <PortalLayout
+        title="أقسام بوابة الطالب"
+        subtitle="تنقّل بين المحاضرات والواجبات والمزيد"
+        items={[
+          { id: 'sessions', label: 'المحاضرات والفيديوهات', desc: 'مشاهدة حصص الشرح والتسجيلات', icon: Video, short: 'المحاضرات' },
+          { id: 'materials', label: 'المذكرات الدراسية', desc: 'ملفات PDF ومراجعات المعلمين', icon: BookOpen, short: 'المذكرات' },
+          { id: 'assignments', label: 'الواجبات والأنشطة', desc: 'رفع الحلول ومتابعة الدرجات', icon: FileText, short: 'الواجبات' },
+          { id: 'attendance', label: 'سجل الحضور والغياب', desc: 'متابعة التزامك بالحصص', icon: CalendarCheck, short: 'الحضور' },
+          { id: 'generator', label: 'المولد الذكي والبطاقات 3D', desc: 'ملخصات واختبارات ذكية بالـ AI', icon: Sparkles, short: 'المولّد AI' },
+          { id: 'payments', label: 'فتح الحصص والأسعار', desc: 'أكواد التفعيل والاشتراكات', icon: CreditCard, short: 'الاشتراك' },
+          { id: 'complaints', label: 'الشكاوى والمقترحات', desc: 'التواصل المباشر مع الإدارة', icon: LifeBuoy, short: 'الشكاوى' },
+        ]}
+        active={activeTab}
+        onChange={(id) => setActiveTab(id as typeof activeTab)}
+        layoutId="student-nav"
+      >
       {/* Teacher Assigned Exams Card */}
       <div className="bg-white border-2 border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div className="flex items-start sm:items-center justify-between flex-wrap gap-2 mb-4 pb-3 border-b border-slate-100">
@@ -505,117 +522,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
         )}
       </div>
 
-      {/* Dashboard Layout: Sticky Right Sidebar (Desktop) + Mobile Menu Button + Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-6 items-start">
-        {(() => {
-          const navItems = [
-            { id: 'sessions', label: 'المحاضرات والفيديوهات', desc: 'مشاهدة حصص الشرح والتسجيلات', icon: Video },
-            { id: 'materials', label: 'المذكرات الدراسية', desc: 'ملفات PDF ومراجعات المعلمين', icon: BookOpen },
-            { id: 'assignments', label: 'الواجبات والأنشطة', desc: 'رفع الحلول ومتابعة الدرجات', icon: FileText },
-            { id: 'attendance', label: 'سجل الحضور والغياب', desc: 'متابعة التزامك بالحصص', icon: CalendarCheck },
-            { id: 'generator', label: 'المولد الذكي والبطاقات 3D', desc: 'ملخصات واختبارات ذكية بالـ AI', icon: Sparkles },
-            { id: 'payments', label: 'فتح الحصص والأسعار', desc: 'أكواد التفعيل والاشتراكات', icon: CreditCard },
-            { id: 'complaints', label: 'الشكاوى والمقترحات', desc: 'التواصل المباشر مع الإدارة', icon: LifeBuoy },
-          ] as const;
-          const currentNav = navItems.find((n) => n.id === activeTab) || navItems[0];
-          const CurrentIcon = currentNav.icon;
-
-          return (
-            <>
-              {/* Desktop Sticky Right Sidebar */}
-              <aside className="hidden lg:block sticky top-24 bg-white border-2 border-slate-200 rounded-3xl p-4 shadow-sm space-y-2">
-                <div className="px-2 pb-2 mb-1 border-b border-slate-100">
-                  <h3 className="font-black text-slate-900 text-sm">🧭 أقسام البوابة</h3>
-                  <p className="text-[11px] text-slate-500 mt-0.5">تنقل سريع بين أدواتك الدراسية</p>
-                </div>
-                <div className="space-y-1.5">
-                  {navItems.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = activeTab === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setActiveTab(item.id as typeof activeTab)}
-                        className={`relative w-full p-3 rounded-2xl text-right flex items-center gap-3 transition-colors cursor-pointer ${
-                          isActive ? 'text-white' : 'hover:bg-indigo-50/70 text-slate-700'
-                        }`}
-                      >
-                        {isActive && (
-                          <ActivePill layoutId="student-nav-pill" className="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 shadow-lg shadow-indigo-500/30" />
-                        )}
-                        <div className={`relative w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isActive ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div className="relative min-w-0">
-                          <div className="font-bold text-xs truncate">
-                            {item.label}
-                          </div>
-                          <div className={`text-[10px] mt-0.5 truncate ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>
-                            {item.desc}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </aside>
-
-              {/* Mobile Menu Button & Dropdown */}
-              <div className="lg:hidden relative">
-                <div className="bg-white border-2 border-slate-200 rounded-2xl p-3 shadow-xs flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowNavMenu((v) => !v)}
-                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-xs shadow-md shadow-blue-600/20 flex items-center gap-2 cursor-pointer"
-                  >
-                    {showNavMenu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-                    <span>أقسام البوابة</span>
-                    <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${showNavMenu ? 'rotate-180' : ''}`} />
-                  </button>
-
-                  
-                </div>
-
-                {showNavMenu && (
-                  <div className="mt-2 bg-white border-2 border-blue-200 rounded-3xl p-3 shadow-2xl shadow-slate-900/10 grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in fade-in zoom-in-95 duration-150">
-                    {navItems.map((item) => {
-                      const Icon = item.icon;
-                      const isActive = activeTab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            setActiveTab(item.id as typeof activeTab);
-                            setShowNavMenu(false);
-                          }}
-                          className={`p-3 rounded-2xl border-2 text-right flex items-center gap-3 transition-all cursor-pointer ${
-                            isActive
-                              ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white border-transparent shadow-md shadow-indigo-500/25'
-                              : 'bg-slate-50/70 hover:bg-blue-50 text-slate-800 border-slate-200/80'
-                          }`}
-                        >
-                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isActive ? 'bg-white/20 text-white' : 'bg-white border border-slate-200 text-blue-600'}`}>
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-black text-xs truncate"> {item.label}</div>
-                            <div className={`text-[10px] mt-0.5 truncate ${isActive ? 'text-blue-100' : 'text-slate-500'}`}>{item.desc}</div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </>
-          );
-        })()}
-
-        {/* Main Content Column */}
-        <div className="min-w-0 space-y-6">
-      {/* TAB: Study Materials (المذكرات) */}
+            {/* TAB: Study Materials (المذكرات) */}
       {activeTab === 'materials' && (
         <div className="bg-white border-2 border-slate-200 rounded-3xl p-6 shadow-sm">
           <h3 className="text-lg font-black text-slate-900 mb-1">
@@ -1666,8 +1573,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({
           </div>
         </div>
       )}
-        </div>
-      </div>
+      </PortalLayout>
 
       {/* Interactive Exam Solver Modal */}
       {activeExamToSolve && (

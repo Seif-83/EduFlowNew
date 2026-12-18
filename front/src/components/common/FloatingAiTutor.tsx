@@ -91,7 +91,7 @@ export const FloatingAiTutor: React.FC<FloatingAiTutorProps> = ({ currentStudent
       {/* ======================================================== */}
       {isOpen && (
         <div
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:right-6 z-50 sm:w-[420px] h-[560px] max-h-[calc(100dvh-6.5rem)] bg-white/95 backdrop-blur-xl border-2 border-indigo-200/80 rounded-3xl shadow-2xl shadow-indigo-900/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-250 ease-out"
+          className="fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:right-6 z-50 sm:w-[420px] h-[560px] max-h-[calc(100dvh-11.5rem)] lg:max-h-[calc(100dvh-6.5rem)] bg-white/95 backdrop-blur-xl border-2 border-indigo-200/80 rounded-3xl shadow-2xl shadow-indigo-900/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-250 ease-out"
           dir="rtl"
         >
           {/* Header */}
@@ -288,7 +288,7 @@ export const FloatingAiTutor: React.FC<FloatingAiTutorProps> = ({ currentStudent
       {/* ======================================================== */}
       {/* Floating Circular AI Trigger Button at Bottom Right      */}
       {/* ======================================================== */}
-      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:right-6 z-50 flex items-center gap-3">
+      <div className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] lg:bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:right-6 z-50 flex items-center gap-3">
         {/* Subtle Greeting Badge (only when closed) */}
         {!isOpen && (
           <div

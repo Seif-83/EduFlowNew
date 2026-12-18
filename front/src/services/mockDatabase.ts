@@ -2338,6 +2338,36 @@ class MockDatabaseService {
     };
   }
 
+  updateStudentGradeByAdmin(
+    userId: string,
+    newGrade: string,
+    adminId: string
+  ): { success: boolean; message: string } {
+    const target = this.state.profiles.find((p) => p.id === userId);
+    if (!target) return { success: false, message: 'المستخدم غير موجود' };
+    if (target.role !== 'student') return { success: false, message: 'تعديل الصف متاح لطلاب فقط' };
+    if (!ALL_GRADE_LEVELS.some((grade) => grade === newGrade)) {
+      return { success: false, message: 'الصف الدراسي المحدد غير صالح' };
+    }
+
+    target.grade_level = newGrade;
+    callAuditApi({
+      action: 'student.grade_changed',
+      entity_type: 'profile',
+      entity_id: userId,
+      actor_id: adminId,
+      actor_role: 'admin',
+      source: 'EduFlow Admin Portal',
+      details: { full_name: target.full_name, grade_level: newGrade },
+    }).catch(() => {});
+
+    this.persist();
+    return {
+      success: true,
+      message: `تم نقل (${target.full_name}) إلى ${newGrade}`,
+    };
+  }
+
   // Student Notes
   getStudentNotes(studentId: string): StudentNote[] {
     return this.state.studentNotes.filter((n) => n.student_id === studentId);

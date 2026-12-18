@@ -217,3 +217,18 @@ export const ActivePill: React.FC<{ layoutId: string; className?: string }> = ({
     transition={{ type: 'spring', stiffness: 420, damping: 34 }}
   />
 );
+
+/* -------------------------------------------------------------------------- */
+/*  LiquidBackdrop — colourful fixed mesh behind the light dashboards.        */
+/*  Glass needs something colourful behind it to refract. Put it as the       */
+/*  first child of a `relative isolate` wrapper. GPU-friendly: only           */
+/*  transform animates, and it's disabled for reduced-motion users.           */
+/* -------------------------------------------------------------------------- */
+export const LiquidBackdrop: React.FC = () => (
+  <div aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div className="aurora-blob w-[46rem] h-[46rem] -top-72 -right-56 bg-indigo-400/35" style={{ animation: 'var(--animate-aurora-1)' }} />
+    <div className="aurora-blob w-[40rem] h-[40rem] top-1/3 -left-64 bg-cyan-300/35" style={{ animation: 'var(--animate-aurora-2)' }} />
+    <div className="aurora-blob w-[36rem] h-[36rem] -bottom-64 right-1/4 bg-fuchsia-300/30" style={{ animation: 'var(--animate-aurora-3)' }} />
+    <div className="aurora-blob w-[28rem] h-[28rem] top-2/3 -right-40 bg-blue-300/30" style={{ animation: 'var(--animate-aurora-2)' }} />
+  </div>
+);

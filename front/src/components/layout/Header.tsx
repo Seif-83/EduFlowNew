@@ -58,9 +58,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="relative bg-white/65 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/70 sticky top-0 z-40 pt-[env(safe-area-inset-top)]" style={{ boxShadow: '0 1px 2px rgb(30 41 100 / 0.04), 0 12px 32px -16px rgb(67 56 202 / 0.22)' }}>
-      {/* aurora hairline */}
-      <div aria-hidden="true" className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-l from-transparent via-indigo-400/60 to-transparent" />
+    <header className="sticky top-[calc(0.5rem+env(safe-area-inset-top))] z-40 mx-2 sm:mx-6 min-[1328px]:max-w-[77rem] min-[1328px]:mx-auto mt-[calc(0.5rem+env(safe-area-inset-top))] rounded-[1.5rem] liquid-panel">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand with 3D EduFlow Logo */}
         <EduFlowLogo size="md" />

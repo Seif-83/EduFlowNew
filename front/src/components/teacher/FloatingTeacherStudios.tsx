@@ -264,7 +264,7 @@ export const FloatingTeacherStudios: React.FC<FloatingTeacherStudiosProps> = ({
       {/* ======================================================== */}
       {isSessionStudioOpen && (
         <div
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:right-6 z-50 sm:w-[580px] max-h-[calc(100dvh-6.5rem)] bg-white/95 backdrop-blur-xl border-2 border-teal-200/90 rounded-3xl shadow-2xl shadow-teal-950/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-250 ease-out"
+          className="fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:right-6 z-50 sm:w-[580px] max-h-[calc(100dvh-11.5rem)] lg:max-h-[calc(100dvh-6.5rem)] bg-white/95 backdrop-blur-xl border-2 border-teal-200/90 rounded-3xl shadow-2xl shadow-teal-950/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-250 ease-out"
           dir="rtl"
         >
           {/* Header */}
@@ -532,7 +532,7 @@ export const FloatingTeacherStudios: React.FC<FloatingTeacherStudiosProps> = ({
       {/* ======================================================== */}
       {isExamStudioOpen && (
         <div
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:right-6 z-50 sm:w-[600px] max-h-[calc(100dvh-6.5rem)] bg-white/95 backdrop-blur-xl border-2 border-purple-200/90 rounded-3xl shadow-2xl shadow-purple-950/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-250 ease-out"
+          className="fixed bottom-[calc(9.25rem+env(safe-area-inset-bottom))] lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] inset-x-3 sm:inset-x-auto sm:right-6 z-50 sm:w-[600px] max-h-[calc(100dvh-11.5rem)] lg:max-h-[calc(100dvh-6.5rem)] bg-white/95 backdrop-blur-xl border-2 border-purple-200/90 rounded-3xl shadow-2xl shadow-purple-950/20 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-8 zoom-in-95 duration-250 ease-out"
           dir="rtl"
         >
           {/* Header */}
@@ -854,7 +854,7 @@ export const FloatingTeacherStudios: React.FC<FloatingTeacherStudiosProps> = ({
       {/* ======================================================== */}
       {/* 3. THE FLOATING ACTION BUTTONS AT BOTTOM-RIGHT            */}
       {/* ======================================================== */}
-      <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:right-6 z-40 flex items-center gap-2.5 sm:gap-3">
+      <div className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] lg:bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:right-6 z-40 flex items-center gap-2.5 sm:gap-3">
         {/* Floating Button 1: Sessions Studio (Emerald/Teal) */}
         <div className="relative group">
           <button

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PortalLayout } from '../common/PortalNav';
 import { ActivePill, AnimatedCounter } from '../common/AuroraKit';
 import {
   Users,
@@ -376,66 +377,55 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">الطلاب المسجلين</span>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-blue-600"><AnimatedCounter value={`${totalStudents}`} /></span>
-            <Users className="w-5 h-5 text-blue-500/50" />
+          <div className="flex items-center justify-between">
+            <span className="text-[1.75rem] leading-none font-black text-blue-600"><AnimatedCounter value={`${totalStudents}`} /></span>
+            <span className="kpi-chip kpi-chip-blue"><Users className="w-5 h-5" /></span>
           </div>
         </div>
 
         <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">الحصص المنشورة</span>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-emerald-600"><AnimatedCounter value={`${publishedSessionsCount}`} /></span>
-            <BookOpen className="w-5 h-5 text-emerald-500/50" />
+          <div className="flex items-center justify-between">
+            <span className="text-[1.75rem] leading-none font-black text-emerald-600"><AnimatedCounter value={`${publishedSessionsCount}`} /></span>
+            <span className="kpi-chip kpi-chip-emerald"><BookOpen className="w-5 h-5" /></span>
           </div>
         </div>
 
         <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">واجبات بانتظار التصحيح</span>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-amber-600"><AnimatedCounter value={`${pendingSubmissions.length}`} /></span>
-            <FileCheck className="w-5 h-5 text-amber-500/50" />
+          <div className="flex items-center justify-between">
+            <span className="text-[1.75rem] leading-none font-black text-amber-600"><AnimatedCounter value={`${pendingSubmissions.length}`} /></span>
+            <span className="kpi-chip kpi-chip-amber"><FileCheck className="w-5 h-5" /></span>
           </div>
         </div>
 
         <div className="kpi-card bg-white border-2 border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
           <span className="text-xs font-bold text-slate-500 block mb-1">إجمالي المستحقات المالية</span>
-          <div className="flex items-baseline justify-between">
-            <span className="text-2xl font-black text-purple-600"><AnimatedCounter value={`${totalEarned} EGP`} /></span>
-            <DollarSign className="w-5 h-5 text-purple-500/50" />
+          <div className="flex items-center justify-between">
+            <span className="text-[1.75rem] leading-none font-black text-purple-600"><AnimatedCounter value={`${totalEarned} EGP`} /></span>
+            <span className="kpi-chip kpi-chip-purple"><DollarSign className="w-5 h-5" /></span>
           </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        {[
-          { id: 'groups', label: '👥 المجموعات والطلاب', icon: Users },
-          { id: 'materials', label: '📚 المذكرات الدراسية', icon: Upload },
-          { id: 'grading', label: `✍️ تصحيح الواجبات (${pendingSubmissions.length})`, icon: FileCheck },
-          { id: 'attendance', label: '📋 تسجيل الحضور والغياب', icon: CalendarCheck },
-          { id: 'pricing', label: '🏷️ الأسعار والأكواد', icon: DollarSign },
-          { id: 'earnings', label: '💰 المستحقات والأرباح', icon: DollarSign },
-        ].map((tab) => {
-          const TabIcon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setActiveTab(tab.id as typeof activeTab);
-                localStorage.setItem('eduflow_teacher_tab', tab.id);
-              }}
-              className={`relative px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-colors cursor-pointer shrink-0 ${isActive ? 'text-white' : 'glass-light text-slate-700 hover:text-indigo-700'}`}
-            >
-              {isActive && <ActivePill layoutId="teacher-tab-pill" />}
-              <TabIcon className="relative w-4 h-4 shrink-0" />
-              <span className="relative">{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
+      <PortalLayout
+        title="لوحة المعلم"
+        subtitle="كل أدواتك في مكان واحد"
+        items={[
+          { id: 'groups', label: '👥 المجموعات والطلاب', icon: Users, desc: 'إدارة المجموعات والحصص', short: 'المجموعات' },
+          { id: 'materials', label: '📚 المذكرات الدراسية', icon: Upload, desc: 'رفع المذكرات والملفات', short: 'المذكرات' },
+          { id: 'grading', label: `✍️ تصحيح الواجبات (${pendingSubmissions.length})`, icon: FileCheck, desc: 'مراجعة تسليمات الطلاب', short: 'الواجبات' },
+          { id: 'attendance', label: '📋 تسجيل الحضور والغياب', icon: CalendarCheck, desc: 'رصد الحضور والغياب', short: 'الحضور' },
+          { id: 'pricing', label: '🏷️ الأسعار والأكواد', icon: DollarSign, desc: 'أسعار الدروس وأكواد الفتح', short: 'الأسعار' },
+          { id: 'earnings', label: '💰 المستحقات والأرباح', icon: DollarSign, desc: 'حساب العائد المالي', short: 'الأرباح' },
+        ]}
+        active={activeTab}
+        onChange={(id) => {
+          setActiveTab(id as typeof activeTab);
+          localStorage.setItem('eduflow_teacher_tab', id);
+        }}
+        layoutId="teacher-nav"
+      >
       {/* TAB 1: Groups & Students */}
       {activeTab === 'groups' && (
         <div className="space-y-4">
@@ -1112,6 +1102,8 @@ export const TeacherPortal: React.FC<TeacherPortalProps> = ({ currentTeacher }) 
           </div>
         </div>
       )}
+
+      </PortalLayout>
 
       {/* Modal: Add New Group Schedule */}
       {isAddGroupModalOpen && (

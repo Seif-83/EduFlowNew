@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PortalLayout } from '../common/PortalNav';
 import { ActivePill, AnimatedCounter } from '../common/AuroraKit';
 import {
   Users,
@@ -351,25 +352,25 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ currentParent }) => 
 
           {/* 4 Stat KPI Widgets */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full lg:w-auto">
-            <div className="bg-white/[0.07] hover:bg-white/[0.13] hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/15 transition-all">
+            <div className="liquid-dark rounded-2xl p-3.5 text-center transition-transform hover:-translate-y-0.5">
               <span className="text-[11px] text-slate-300 block mb-1">نسبة الحضور</span>
               <span className="text-xl font-black text-emerald-400"><AnimatedCounter value={`${attRate}%`} /></span>
               <span className="text-[10px] text-slate-400 block mt-0.5">التزام تام</span>
             </div>
 
-            <div className="bg-white/[0.07] hover:bg-white/[0.13] hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/15 transition-all">
+            <div className="liquid-dark rounded-2xl p-3.5 text-center transition-transform hover:-translate-y-0.5">
               <span className="text-[11px] text-slate-300 block mb-1">متوسط الامتحانات</span>
               <span className="text-xl font-black text-blue-400"><AnimatedCounter value={`${avgExamPct}%`} /></span>
               <span className="text-[10px] text-slate-400 block mt-0.5">معدل تراكمي</span>
             </div>
 
-            <div className="bg-white/[0.07] hover:bg-white/[0.13] hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/15 transition-all">
+            <div className="liquid-dark rounded-2xl p-3.5 text-center transition-transform hover:-translate-y-0.5">
               <span className="text-[11px] text-slate-300 block mb-1">الاختبارات المنجزة</span>
               <span className="text-xl font-black text-white"><AnimatedCounter value={childAttempts.length} /></span>
               <span className="text-[10px] text-slate-400 block mt-0.5">اختبارات وكويزات</span>
             </div>
 
-            <div className="bg-white/[0.07] hover:bg-white/[0.13] hover:-translate-y-0.5 backdrop-blur-md rounded-2xl p-3.5 text-center border border-white/15 transition-all">
+            <div className="liquid-dark rounded-2xl p-3.5 text-center transition-transform hover:-translate-y-0.5">
               <span className="text-[11px] text-slate-300 block mb-1">الحصص المفتوحة</span>
               <span className="text-xl font-black text-emerald-400"><AnimatedCounter value={unlockedCount} /></span>
               <span className="text-[10px] text-slate-400 block mt-0.5">بالدفع أو بكود</span>
@@ -378,31 +379,20 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ currentParent }) => 
         </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        {[
-          { id: 'exams', label: '📈 نتائج الامتحانات', icon: Award },
-          { id: 'attendance', label: '📅 سجل الحضور والغياب', icon: CalendarCheck },
-          { id: 'payments', label: '💳 المصروفات والمدفوعات', icon: CreditCard },
-          { id: 'notes', label: '📝 ملاحظات المعلمين', icon: FileText },
-          { id: 'complaints', label: '📩 التواصل مع الإدارة', icon: LifeBuoy },
-        ].map((tab) => {
-          const TabIcon = tab.icon;
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className={`relative px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 transition-colors cursor-pointer shrink-0 ${isActive ? 'text-white' : 'glass-light text-slate-700 hover:text-indigo-700'}`}
-            >
-              {isActive && <ActivePill layoutId="parent-tab-pill" />}
-              <TabIcon className="relative w-4 h-4 shrink-0" />
-              <span className="relative">{tab.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
+      <PortalLayout
+        title="متابعة الطالب"
+        subtitle="كل ما يخص ابنك"
+        items={[
+          { id: 'exams', label: '📈 نتائج الامتحانات', icon: Award, desc: 'درجات وتقارير الاختبارات', short: 'النتائج' },
+          { id: 'attendance', label: '📅 سجل الحضور والغياب', icon: CalendarCheck, desc: 'نسبة الحضور والغياب', short: 'الحضور' },
+          { id: 'payments', label: '💳 المصروفات والمدفوعات', icon: CreditCard, desc: 'حالة المصروفات والدروس', short: 'المصروفات' },
+          { id: 'notes', label: '📝 ملاحظات المعلمين', icon: FileText, desc: 'ملاحظات المعلمين', short: 'الملاحظات' },
+          { id: 'complaints', label: '📩 التواصل مع الإدارة', icon: LifeBuoy, desc: 'مراسلة الإدارة', short: 'التواصل' },
+        ]}
+        active={activeTab}
+        onChange={(id) => setActiveTab(id as typeof activeTab)}
+        layoutId="parent-nav"
+      >
       {/* TAB 1: Exams */}
       {activeTab === 'exams' && (
         <div className="space-y-4">
@@ -719,6 +709,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ currentParent }) => 
           </div>
         </div>
       )}
+      </PortalLayout>
     </div>
   );
 };
